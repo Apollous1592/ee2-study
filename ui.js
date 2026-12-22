@@ -21,6 +21,8 @@ const CHECKS={
  pa:[
   {q:'The maximum efficiency of an ideal class B stage is about 78.5%.',tf:true,sol:s('$\\eta=\\pi V_p/(4V_{CC})$.','At $V_p=V_{CC}$: $\\pi/4=78.5\\%$.')},
   {q:'$V_p=10\\,\\mathrm V$, $R_L=8\\,\\Omega$. Load power in W?',v:6.25,u:'\\mathrm W',sol:s('$P_L=V_p^2/(2R_L)$.','$100/16=6.25\\,\\mathrm W$.')},
+  {q:'A class C amplifier with a tuned load can be more than 78.5% efficient.',tf:true,sol:s('The conduction angle is below $180^\\circ$.','Current flows only near the minimum collector voltage, so the efficiency tends to 100% as the angle tends to 0 (with less drive efficiency).')},
+  {q:'Class D, $R_L=8\\,\\Omega$, $R_{on}=0.5\\,\\Omega$, conduction loss only. Estimate the efficiency in percent.',v:94.1,u:'\\%',sol:s('$\\eta=R_L/(R_L+R_{on})$.','$8/8.5=94.1\\%$.')},
   {q:'A class B stage dissipates the most transistor power at full output swing.',tf:false,sol:s('$P_D=\\dfrac{2V_{CC}V_p}{\\pi R_L}-\\dfrac{V_p^2}{2R_L}$.','The maximum is at $V_p=2V_{CC}/\\pi$.')}],
  bk:[
   {q:'MOS cascode: $g_m=2\\,\\mathrm{mS}$, $r_o=20\\,\\mathrm{k\\Omega}$. Estimate $R_{out}$ in k$\\Omega$.',v:840,u:'\\mathrm{k\\Omega}',sol:s('$R_{out}=2r_o+g_mr_o^2$.','$40+800=840\\,\\mathrm{k\\Omega}$.')},
@@ -50,11 +52,13 @@ function split(view){
     const wrap=document.createElement('div');wrap.className='split';
     const L=document.createElement('div'),R=document.createElement('div');wrap.append(L,R);
     kids.forEach(e=>{
-      if(e.matches('.eyebrow,h2')||(hasQ&&e===chips))return;
+      if(e.matches('.eyebrow,h2')||(hasQ&&e===chips)||e.id==='sol')return;
       const left=hasPlot?(e.matches('canvas.plot,h3')):isFig(e);
       (left?L:R).appendChild(e);
     });
     card.appendChild(wrap);
+    // the solution (with its small-signal drawing) uses the full width under both columns
+    const sol=card.querySelector(':scope > #sol');if(sol)card.appendChild(sol);
     const i=card.querySelector('input[type=range]');if(i&&i.oninput)i.oninput();
   });
 }

@@ -29,7 +29,7 @@ function tabOzet(el){
 }
 
 /* ---------- Simulator ---------- */
-const ps={cls:'B',vp:7,q:0};
+const ps={cls:'B',vp:7,q:0,ang:150,ron:0.5,fsw:250};
 function lin(cv,o){
   const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
   const L=58,Rr=16,T=14,B=32,pw=W-L-Rr,ph=H-T-B,X=v=>L+(v-o.x0)/(o.x1-o.x0)*pw,Y=v=>T+(1-(v-o.y0)/(o.y1-o.y0))*ph;
@@ -45,8 +45,9 @@ function lin(cv,o){
 }
 function tabSim(el){
   const VCC=10,RL=8;
+  if(ps.cls==='C'||ps.cls==='D')return tabCD(el);
   el.innerHTML=`<div class="card"><div class="eyebrow">Simulator</div><h2>$V_{CC}=10\\,\\mathrm V$, $R_L=8\\,\\Omega$ output stage</h2>
-   <div class="chips" style="grid-template-columns:repeat(3,minmax(0,200px))">${[['A','Class A','follower with current source'],['B','Class B','push-pull, no bias'],['AB','Class AB','with a small $I_Q$']].map(([k,n,d])=>`<button data-k="${k}" class="${ps.cls===k?'on':''}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+   <div class="chips" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${[['A','Class A','follower with current source'],['B','Class B','push-pull, no bias'],['AB','Class AB','with a small $I_Q$'],['C','Class C','tuned load, short pulses'],['D','Class D','switching (PWM)']].map(([k,n,d])=>`<button data-k="${k}" class="${ps.cls===k?'on':''}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
    ${sl('vp','Output peak $V_p$ (V)',0.5,10,0.1,ps.vp)}${sl('q','Bias ($I_Q$ percent, AB)',0,100,1,ps.q)}
    <div class="stats" id="st"></div><div id="msg"></div>
    <h3 style="margin-top:18px">Input and output waveform</h3><canvas class="plot" id="cw" style="height:260px"></canvas>
@@ -64,13 +65,50 @@ function tabSim(el){
     const Pl=vp*vp/(2*RL);let Ps=ps.cls==='A'?2*VCC*VCC/RL:2*VCC*(vp/(Math.PI*RL)+iq);
     const eta=Pl/Ps,Pd=Ps-Pl;
     g('st').innerHTML=stat('Load power',K('P_L='+nt(Pl,3)+'\\,\\mathrm W'))+stat('Supply power',K('P_S='+nt(Ps,3)+'\\,\\mathrm W'))+stat('Efficiency',K('\\eta='+nt(eta*100,3)+'\\%'))+stat('Dissipated in transistors',K('P_D='+nt(Pd,3)+'\\,\\mathrm W'));rm(g('st'));
-    const msgs={A:'<b>Class A:</b> the supply power is constant, independent of $V_p$. The efficiency is at most $25\\%$ (ideal full swing).',B:`<b>Class B:</b> the efficiency grows as $\\dfrac\\pi4\\dfrac{V_p}{V_{CC}}$. The waveform shows a $\\pm0.7\\,\\mathrm V$ dead zone (crossover distortion).`,AB:`<b>Class AB:</b> as the bias increases the dead zone shrinks to ${nt(dz,2)}\\,\\mathrm V$, but $I_Q=${nt(iq*1e3,3)}\\,\\mathrm{mA}$ draws power even at idle.`};
+    const msgs={A:'<b>Class A:</b> the supply power is constant, independent of $V_p$. The efficiency is at most $25\\%$ (ideal full swing).',B:`<b>Class B:</b> the efficiency grows as $\\dfrac\\pi4\\dfrac{V_p}{V_{CC}}$. The waveform shows a $\\pm0.7\\,\\mathrm V$ dead zone (crossover distortion).`,AB:`<b>Class AB:</b> as the bias increases the dead zone shrinks to $${nt(dz,2)}\\,\\mathrm V$, but $I_Q=${nt(iq*1e3,3)}\\,\\mathrm{mA}$ draws power even at idle.`};
     g('msg').innerHTML=`<div class="note n">${msgs[ps.cls]}</div>`;rm(g('msg'));
     const vi=t=>vp*Math.sin(t),vo=t=>{const v=vi(t);return Math.sign(v)*Math.max(0,Math.abs(v)-dz)*1};
     lin(g('cw'),{x0:0,x1:4*Math.PI,y0:-VCC,y1:VCC,xl:'ωt (rad)',yl:'voltage (V)',curves:[{name:'input',color:'#8b93a7',dash:[5,4],fn:vi},{name:'output',color:'#22d3ee',fn:vo}]});
     lin(g('ce'),{x0:0.01,x1:10,y0:0,y1:0.85,xl:'V_p (V)',yl:'efficiency η',mark:vp,curves:[{name:'class A',color:'#f59e0b',fn:v=>etaFn('A',v,q)},{name:'class B',color:'#22d3ee',fn:v=>etaFn('B',v,q)},{name:'class AB',color:'#34d399',fn:v=>etaFn('AB',v,q)}]});
   }
   el.querySelectorAll('input').forEach(i=>i.oninput=upd);upd();
+}
+
+/* ---------- Class C and D ---------- */
+const etaC=deg=>{const t=deg*Math.PI/360;return (2*t-Math.sin(2*t))/(4*(Math.sin(t)-t*Math.cos(t)))};
+function tabCD(el){
+  const VCC=10,RL=8,C=ps.cls==='C';
+  const chips=[['A','Class A','follower with current source'],['B','Class B','push-pull, no bias'],['AB','Class AB','with a small $I_Q$'],['C','Class C','tuned load, short pulses'],['D','Class D','switching (PWM)']];
+  el.innerHTML=`<div class="card"><div class="eyebrow">Simulator</div><h2>$V_{CC}=10\\,\\mathrm V$, $R_L=8\\,\\Omega$ output stage</h2>
+   <div class="chips" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${chips.map(([k,n,d])=>`<button data-k="${k}" class="${ps.cls===k?'on':''}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+   ${C?sl('ang','Conduction angle (degrees)',30,360,5,ps.ang):sl('vp','Output peak $V_p$ (V)',0.5,9.5,0.1,Math.min(ps.vp,9.5))+sl('ron','Switch $R_{on}$ ($\\Omega$)',0,2,0.05,ps.ron)+sl('fsw','Switching frequency (kHz)',50,1000,10,ps.fsw)}
+   <div class="stats" id="st"></div><div id="msg"></div>
+   <h3 style="margin-top:18px">${C?'Collector current and tank voltage (normalized)':'PWM switching node and filtered output'}</h3><canvas class="plot" id="cw" style="height:260px"></canvas>
+   <h3 style="margin-top:18px">${C?'Maximum efficiency versus conduction angle':'Efficiency versus output peak'}</h3><canvas class="plot" id="ce" style="height:240px"></canvas></div>`;
+  rm(el);const g=id=>$('#'+id,el);
+  el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{ps.cls=b.dataset.k;tabSim(el)});
+  const show=(id,v,u)=>{g(id+'o').innerHTML=K(nt(v,3)+u)};
+  function updC(){
+    ps.ang=+g('ang').value;show('ang',ps.ang,'{}^\\circ');
+    const th=ps.ang*Math.PI/360,eta=etaC(ps.ang),Pl=VCC*VCC/(2*RL);
+    g('st').innerHTML=stat('Load power (full swing)',K('P_L='+nt(Pl,3)+'\\,\\mathrm W'))+stat('Supply power',K('P_S='+nt(Pl/eta,3)+'\\,\\mathrm W'))+stat('Efficiency',K('\\eta='+nt(eta*100,3)+'\\%'))+stat('Operating class',ps.ang>=360?'A':ps.ang>180?'AB':ps.ang==180?'B':'C');rm(g('st'));
+    g('msg').innerHTML='<div class="note n"><b>Class C:</b> the transistor conducts for less than half a period, so current flows only when the collector voltage is low. A tuned LC load restores the sine, which is why class C is used for RF at one frequency, not for audio. A smaller angle raises efficiency but needs a larger current peak.</div>';rm(g('msg'));
+    const i=t=>Math.max(0,(Math.cos(t)-Math.cos(th))/(1-Math.cos(th)));
+    lin(g('cw'),{x0:-2*Math.PI,x1:2*Math.PI,y0:-1,y1:1,xl:'ωt (rad)',yl:'normalized',curves:[{name:'collector current',color:'#f59e0b',fn:i},{name:'tank voltage (ac)',color:'#22d3ee',fn:t=>-Math.cos(t)}]});
+    lin(g('ce'),{x0:30,x1:360,y0:0.4,y1:1,xl:'conduction angle (deg)',yl:'efficiency η',mark:ps.ang,curves:[{name:'η max',color:'#22d3ee',fn:etaC}]});
+  }
+  function updD(){
+    ps.vp=+g('vp').value;ps.ron=+g('ron').value;ps.fsw=+g('fsw').value;
+    show('vp',ps.vp,'\\,\\mathrm V');show('ron',ps.ron,'\\,\\Omega');show('fsw',ps.fsw,'\\,\\mathrm{kHz}');
+    const Csw=1e-9,parts=v=>{const Pl=v*v/(2*RL),Pc=Pl*ps.ron/RL,Pw=Csw*(2*VCC)**2*ps.fsw*1e3;return{Pl,Pc,Pw}};
+    const p=parts(ps.vp),eta=p.Pl/(p.Pl+p.Pc+p.Pw);
+    g('st').innerHTML=stat('Load power',K('P_L='+nt(p.Pl,3)+'\\,\\mathrm W'))+stat('Conduction loss',K(nt(p.Pc,3)+'\\,\\mathrm W'))+stat('Switching loss',K(nt(p.Pw,3)+'\\,\\mathrm W'))+stat('Efficiency',K('\\eta='+nt(eta*100,3)+'\\%'));rm(g('st'));
+    g('msg').innerHTML='<div class="note n"><b>Class D:</b> the transistors are switches, either fully on or fully off, so ideally none of them holds voltage and current together. The duty cycle follows the input and an LC low-pass filter recovers it. Losses come from $R_{on}$ and from charging the node capacitance ($C=1\\,\\mathrm{nF}$) at every cycle.</div>';rm(g('msg'));
+    const vo=t=>ps.vp*Math.sin(t),tri=t=>{const x=(t/(2*Math.PI)*20)%1;return 4*Math.abs(x-.5)-1},pwm=t=>vo(t)/VCC>tri(t)?VCC:-VCC;
+    lin(g('cw'),{x0:0,x1:2*Math.PI,y0:-VCC*1.2,y1:VCC*1.2,xl:'ωt (rad)',yl:'voltage (V)',curves:[{name:'PWM node',color:'#8b93a7',fn:pwm},{name:'filtered output',color:'#22d3ee',fn:vo}]});
+    lin(g('ce'),{x0:0.5,x1:9.5,y0:0,y1:1,xl:'V_p (V)',yl:'efficiency η',mark:ps.vp,curves:[{name:'class D',color:'#22d3ee',fn:v=>{const q=parts(v);return q.Pl/(q.Pl+q.Pc+q.Pw)}},{name:'class B',color:'#f59e0b',fn:v=>Math.PI*v/(4*VCC)}]});
+  }
+  el.querySelectorAll('input').forEach(i=>i.oninput=C?updC:updD);(C?updC:updD)();
 }
 
 /* ---------- Problems ---------- */
@@ -110,5 +148,5 @@ const PGEN=[
 const pq={g:0,cur:null};
 (window.POOLS=window.POOLS||[]).push({name:'Power Amplifiers',gens:PGEN});
 const m=MODULES.find(x=>x.id==='pa');m.ready=true;
-m.tabs=[['ozet','Summary',tabOzet],['sim','Class A/B/AB simulator',tabSim],['soru','Problems',makeQTab(PGEN,pq)]];
+m.tabs=[['ozet','Summary',tabOzet],['sim','Class A to D simulator',tabSim],['soru','Problems',makeQTab(PGEN,pq)]];
 })();

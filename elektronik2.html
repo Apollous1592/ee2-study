@@ -139,7 +139,7 @@ const ln=(...p)=>`<path d="M${p.map(q=>q.join(' ')).join(' L')}" ${S}/>`;
 const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="${INK}"/>`;
 function lab(x,y,tex,al='start',w=80){
   const left=al==='middle'?x-w/2:al==='end'?x-w:x;
-  return `<foreignObject x="${left}" y="${y-14}" width="${w}" height="28"><div class="sl" style="text-align:${al==='middle'?'center':al==='end'?'right':'left'}">$${tex}$</div></foreignObject>`;
+  return `<foreignObject x="${left}" y="${y-14}" width="${w}" height="28"><div class="sl" style="text-align:${al==='middle'?'center':al==='end'?'right':'left'}">${tex?'$'+tex+'$':''}</div></foreignObject>`;
 }
 function res(x1,y1,x2,y2){
   const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,px=-uy,py=ux,s=(L-36)/2,off=[0,-7,7,-7,7,-7,0];
@@ -556,7 +556,7 @@ window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTim
 </script>
 <script src="circ.js"></script>
 <script src="osc.js"></script><script src="freq.js"></script><script src="diff.js"></script><script src="power.js"></script>
-<script src="bank.js"></script><script src="exam.js"></script>
+<script src="bank.js"></script><script src="topics.js"></script><script src="ss.js"></script><script src="exam.js"></script>
 <script src="lab.js"></script><script src="ui.js"></script>
 <script>document.fonts.ready.then(render);</script>
 </body>
