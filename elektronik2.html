@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F1115">
+<title>Electronics II · Study Workshop</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+@font-face{font-family:"Inter";src:url(vendor/fonts/inter-latin-ext.woff2) format("woff2");font-weight:100 900;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";src:url(vendor/fonts/inter-latin.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Serif 4";src:url(vendor/fonts/serif-latin-ext.woff2) format("woff2");font-weight:200 900;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Serif 4";src:url(vendor/fonts/serif-latin.woff2) format("woff2");font-weight:200 900;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Serif 4";font-style:italic;src:url(vendor/fonts/serif-italic-latin-ext.woff2) format("woff2");font-weight:200 900;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Serif 4";font-style:italic;src:url(vendor/fonts/serif-italic-latin.woff2) format("woff2");font-weight:200 900;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --paper:#f6f3ec; --card:#ffffff; --ink:#1c1b22; --ink2:#4a4857; --mut:#8a8797; --line:#e8e3d6;
+  --blue:#3b5bdb; --blue-bg:#e7ecff; --org:#e8590c; --org-bg:#fff0e3; --green:#2b8a3e; --green-bg:#e3f6e8; --red:#d6336c; --red-bg:#ffe6ee;
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Inter",system-ui,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.katex{font-size:1.06em}
+header{position:sticky;top:0;z-index:20;background:rgba(246,243,236,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.brand i{font-weight:400;color:var(--blue)}
+.mods{display:flex;gap:6px;flex-wrap:wrap}
+.mods button{font:inherit;font-size:14px;font-weight:500;border:0;background:none;color:var(--ink2);padding:7px 14px;border-radius:99px;cursor:pointer}
+.mods button:hover:not(.off){background:#ebe6d8}
+.mods button.on{background:var(--ink);color:#fff}
+.mods button.off{color:#b4b0a3;cursor:default}
+.mods small{font-size:10.5px;margin-left:6px;opacity:.8}
+main{max-width:1180px;margin:0 auto;padding:30px 28px 80px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-bottom:30px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;font-size:15px;font-weight:500;color:var(--mut);background:none;border:0;padding:10px 0 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs button:hover{color:var(--ink)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,4.6vw,54px);line-height:1.08;letter-spacing:-.02em;margin:0 0 16px}
+h1 em{font-weight:400;color:var(--blue)}
+h2{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:0 0 12px}
+h3{font-family:var(--sans);font-weight:650;font-size:15px;letter-spacing:.01em;margin:0 0 10px}
+p{margin:0 0 12px;color:var(--ink2)}
+.lead{font-size:19px;line-height:1.6;color:var(--ink2);max-width:46ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 28px;margin-bottom:22px;box-shadow:0 1px 0 rgba(0,0,0,.02),0 14px 34px -22px rgba(70,55,20,.28)}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:10px;align-items:center;padding:34px 20px 20px 40px;overflow:hidden}
+.hero .scene{height:400px;position:relative;cursor:grab;touch-action:none}
+.hero .scene canvas{width:100%!important;height:100%!important;display:block}
+.hero .scene:active{cursor:grabbing}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding:26px}}
+.eyebrow{font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+.note{border-radius:16px;padding:14px 18px;margin:12px 0;color:var(--ink);font-size:15.5px;line-height:1.65}
+.note.b{background:var(--blue-bg)}.note.o{background:var(--org-bg)}.note.g{background:var(--green-bg)}.note.r{background:var(--red-bg)}.note.n{background:#f5f2ea}
+.note b{font-weight:650}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;overflow:hidden;border:1px solid var(--line);border-radius:16px}
+th{background:#f5f2ea;font-weight:600;font-size:13px;letter-spacing:.02em;color:var(--ink2)}
+th,td{padding:14px 12px;text-align:center;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.tv{color:var(--blue);font-weight:600}.ti{color:var(--org);font-weight:600}.up{color:var(--green);font-weight:600}.down{color:var(--red);font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#f0ece0;color:var(--ink2)}
+.btn{font:inherit;font-size:15px;font-weight:600;border-radius:99px;padding:11px 22px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:#fff;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:#fff;color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0 4px}
+.opt{display:flex;gap:10px;flex-wrap:wrap}
+.opt label{border:1.5px solid var(--line);border-radius:14px;padding:11px 18px;cursor:pointer;font-weight:500;background:#fff;transition:all .12s}
+.opt label:hover{border-color:#cfc8b5}
+.opt input{display:none}
+.opt label:has(input:checked){border-color:var(--ink);background:#f5f2ea;box-shadow:inset 0 0 0 1px var(--ink)}
+.ans{display:grid;grid-template-columns:minmax(190px,260px) 150px auto;gap:14px;align-items:center;margin:10px 0}
+.ans input{font:inherit;font-size:16px;padding:10px 14px;border:1.5px solid #ddd6c4;border-radius:12px;width:100%;background:#fff;outline:0}
+.ans input:focus{border-color:var(--ink)}
+.ans input.ok{border-color:var(--green);background:var(--green-bg)}
+.ans input.bad{border-color:var(--red);background:var(--red-bg)}
+.ans .u{color:var(--mut);font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+.chips button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;cursor:pointer;color:var(--ink);line-height:1.4}
+.chips button b{display:block;font-size:15px;margin-bottom:4px}
+.chips button span{font-size:13px;color:var(--mut)}
+.chips button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.slider{display:grid;grid-template-columns:200px 1fr 150px;gap:16px;align-items:center;margin:12px 0;font-size:15px}
+.slider output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:14px}
+@media(max-width:700px){.slider{grid-template-columns:1fr}.slider output{text-align:left}}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:9px;background:#e4dfd0;outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:4px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:4px solid #fff;cursor:pointer}
+canvas.plot{width:100%;height:320px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.stat{background:#f5f2ea;border-radius:14px;padding:10px 16px;min-width:130px}
+.stat small{display:block;font-size:12px;color:var(--mut);letter-spacing:.03em}
+.stat b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.sol ol{padding-left:22px;margin:4px 0}.sol li{margin:10px 0}
+.score{font-size:14px;color:var(--mut)}
+.sl{font-size:15px;line-height:28px;color:#1c1b22;white-space:nowrap}
+.sl .katex{font-size:1.02em}
+iframe.fal{width:100%;height:620px;border:1px solid var(--line);border-radius:16px;background:#000}
+.svgwrap{background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;justify-content:center}
+.formula{font-size:1.35em;text-align:center;padding:10px 0}
+ul.clean{margin:6px 0;padding-left:20px;color:var(--ink2)}
+ul.clean li{margin:5px 0}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header><div class="bar"><div class="brand">Electronics <i>II</i></div><div class="mods" id="mods"></div></div></header>
+<main id="main"></main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script>
+/* ================= helpers ================= */
+const R=String.raw;
+const $=(s,e=document)=>e.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sig=(x,n=3)=>parseFloat(Number(x).toPrecision(n));
+const K=t=>katex.renderToString(t,{throwOnError:false});
+const rm=el=>renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+function fmt(x,n=4){ if(!isFinite(x))return String(x); if(x===0)return'0'; const a=Math.abs(x);
+  if(a>=1e5||a<1e-3)return Number(x).toExponential(n-1).replace('e+','e'); return String(parseFloat(Number(x).toPrecision(n)));}
+function nt(x,n=4){ if(!isFinite(x))return'?'; if(x===0)return'0'; const a=Math.abs(x);
+  if(a>=1e5||a<1e-3){const [m,e]=Number(x).toExponential(n-1).split('e');return `${parseFloat(m)}\\times10^{${parseInt(e)}}`}
+  return String(parseFloat(Number(x).toPrecision(n)));}
+const store={get(){try{return JSON.parse(localStorage.getItem('e2score')||'{}')}catch(e){return{}}},
+  add(k,ok){const s=this.get();s[k]=s[k]||[0,0];s[k][0]++;if(ok)s[k][1]++;localStorage.setItem('e2score',JSON.stringify(s))}};
+const kO=R`\,\mathrm{k}\Omega`;
+
+/* ================= circuit drawing (SVG) ================= */
+const INK='#cdd3e0', S=`stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+const ln=(...p)=>`<path d="M${p.map(q=>q.join(' ')).join(' L')}" ${S}/>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="${INK}"/>`;
+function lab(x,y,tex,al='start',w=80){
+  const left=al==='middle'?x-w/2:al==='end'?x-w:x;
+  return `<foreignObject x="${left}" y="${y-14}" width="${w}" height="28"><div class="sl" style="text-align:${al==='middle'?'center':al==='end'?'right':'left'}">$${tex}$</div></foreignObject>`;
+}
+function res(x1,y1,x2,y2){
+  const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,px=-uy,py=ux,s=(L-36)/2,off=[0,-7,7,-7,7,-7,0];
+  const pts=off.map((o,i)=>[x1+ux*(s+6*i)+px*o,y1+uy*(s+6*i)+py*o]);
+  return `<path d="M${x1} ${y1} L${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')} L${x2} ${y2}" ${S}/>`;
+}
+const gnd=(x,y)=>`<path d="M${x} ${y} V${y+6} M${x-11} ${y+6} H${x+11} M${x-7} ${y+10} H${x+7} M${x-3} ${y+14} H${x+3}" ${S}/>`;
+const src=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="13" ${S}/><text x="${x}" y="${y-2}" text-anchor="middle" style="font-size:11px;font-weight:600">+</text><text x="${x}" y="${y+11}" text-anchor="middle" style="font-size:11px;font-weight:600">−</text>`+lab(x-20,y,l,'end',50);
+const isrc=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="13" ${S}/>`+ln([x,y+8],[x,y-6])+`<polygon points="${x},${y-9} ${x-4.5},${y-2} ${x+4.5},${y-2}" fill="${INK}"/>`+lab(x-20,y,l,'end',50);
+function opamp(x,y,plusTop){const a=plusTop?'+':'−',b=plusTop?'−':'+';
+  return `<polygon points="${x},${y-40} ${x},${y+40} ${x+70},${y}" ${S} fill="#1d222c"/><text x="${x+7}" y="${y-15}" style="font-size:16px;font-weight:600">${a}</text><text x="${x+7}" y="${y+25}" style="font-size:16px;font-weight:600">${b}</text>`;}
+const nmos=(x,y)=>ln([x-30,y],[x-8,y])+ln([x-8,y-16],[x-8,y+16])+ln([x,y-16],[x,y+16])+ln([x,y-12],[x+16,y-12],[x+16,y-34])+ln([x,y+12],[x+16,y+12],[x+16,y+34])+`<polygon points="${x+1},${y+12} ${x+9},${y+8} ${x+9},${y+16}" fill="${INK}"/>`;
+const svg=(w,h,inner)=>`<div class="svgwrap"><svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${w+60}px;height:auto">${inner}</svg></div>`;
+
+const CIRCUITS=[
+ {id:'noninv',name:'Non-inverting op-amp amplifier',w:400,h:245,draw:()=>
+   opamp(200,110,true)+src(70,102,'V_s')+ln([70,90],[200,90])+ln([70,114],[70,206])+gnd(70,206)+
+   ln([270,110],[300,110])+dot(300,110)+ln([300,110],[340,110])+dot(340,110)+res(340,110,340,175)+gnd(340,175)+
+   ln([300,110],[300,165])+res(300,165,150,165)+dot(150,165)+ln([200,130],[150,130],[150,165])+res(150,165,150,215)+gnd(150,215)+
+   lab(225,148,'R_2','middle')+lab(128,192,'R_1','end',40)+lab(356,148,'R_L')+lab(356,106,'V_o'),
+   samp:'V',mix:'series',type:'voltage amplifier',
+   why:R`The $R_2$–$R_1$ divider is connected <b>in parallel</b> with the output node. If you short the load ($V_o=0$) the feedback vanishes, so this is <b>voltage sampling</b>. The divider output $V_f=V_o\,\dfrac{R_1}{R_1+R_2}$ is in <b>series</b> with the source at the input ($V_i=V_s-V_f$, KVL), so it is <b>series mixing</b>. Hence $\beta=\dfrac{R_1}{R_1+R_2}$.`},
+ {id:'inv',name:'Inverting op-amp amplifier',w:400,h:230,draw:()=>
+   opamp(220,110,false)+src(50,140,'V_s')+ln([50,127],[50,90])+res(50,90,190,90)+dot(190,90)+ln([190,90],[220,90])+
+   ln([220,130],[200,130],[200,160])+gnd(200,160)+ln([50,153],[50,185])+gnd(50,185)+
+   ln([190,90],[190,40])+res(190,40,340,40)+ln([340,40],[340,110])+dot(340,110)+ln([290,110],[340,110])+res(340,110,340,175)+gnd(340,175)+
+   lab(120,66,'R_1','middle',40)+lab(265,24,'R_2','middle',40)+lab(356,148,'R_L')+lab(356,106,'V_o'),
+   samp:'V',mix:'shunt',type:'transresistance amplifier',
+   why:R`$R_2$ is in parallel with the output node: setting $V_o=0$ removes the feedback, so this is <b>voltage sampling</b>. The feedback current $I_f=-V_o/R_2$ adds at the <b>same node</b> at the input ($I_i=I_s-I_f$, KCL), so it is <b>shunt mixing</b>. Think of the source as its Norton equivalent $I_s=V_s/R_1$.`},
+ {id:'degen',name:'CS with source degeneration',w:400,h:240,draw:()=>
+   ln([225,22],[287,22])+lab(256,8,'V_{DD}','middle')+res(256,22,256,56)+ln([256,56],[256,86])+dot(256,70)+ln([256,70],[330,70])+lab(340,70,'V_o')+
+   nmos(240,120)+res(256,154,256,206)+gnd(256,206)+
+   src(60,150,'V_s')+ln([60,137],[60,120],[210,120])+ln([60,163],[60,206])+gnd(60,206)+
+   lab(274,42,'R_D')+lab(274,182,'R_S')+lab(176,138,'M_1','middle',40),
+   samp:'I',mix:'series',type:'transconductance amplifier',
+   why:R`Even if $V_o=0$, the drain current $I_d$ still flows through $R_S$ and produces $V_f=I_dR_S$. Since the feedback persists this is <b>current sampling</b>. Because $V_{gs}=V_s-I_dR_S$ there is <b>series mixing</b> at the input. $A=g_m$, $\beta=R_S$ and $G_{m,f}=\dfrac{g_m}{1+g_mR_S}$.`},
+ {id:'v2i',name:'Voltage-to-current converter (op-amp)',w:400,h:245,draw:()=>
+   opamp(200,110,true)+src(70,102,'V_s')+ln([70,90],[200,90])+ln([70,114],[70,206])+gnd(70,206)+
+   ln([270,110],[300,110])+res(300,110,300,165)+dot(300,165)+res(300,165,300,215)+gnd(300,215)+
+   ln([200,130],[150,130],[150,165],[300,165])+
+   lab(318,138,'R_L')+lab(318,192,'R')+lab(250,146,'I_o\\downarrow','middle',60),
+   samp:'I',mix:'series',type:'transconductance amplifier',
+   why:R`The sampled quantity is the current $I_o$ through $R_L$. The voltage $V_f=I_oR$ across $R$ is fed back. Even with a shorted load $I_o$ does not change, so this is <b>current sampling</b>. Since $V_f$ adds in series with the source it is <b>series mixing</b>. $\beta=R$ and ideally $I_o=V_s/R$.`},
+ {id:'rf',name:'$R_F$ feedback CS amplifier',w:400,h:230,draw:()=>
+   ln([225,22],[287,22])+lab(256,8,'V_{DD}','middle')+res(256,22,256,56)+ln([256,56],[256,86])+dot(256,70)+ln([256,70],[330,70])+lab(340,70,'V_o')+
+   nmos(240,120)+ln([256,154],[256,185])+gnd(256,185)+
+   isrc(60,140,'I_s')+ln([60,127],[60,120],[210,120])+dot(150,120)+ln([60,153],[60,185])+gnd(60,185)+
+   ln([150,120],[150,70])+res(150,70,256,70)+
+   lab(203,48,'R_F','middle',40)+lab(274,42,'R_D')+lab(176,138,'M_1','middle',40),
+   samp:'V',mix:'shunt',type:'transresistance amplifier',
+   why:R`$R_F$ is fed from the drain (output) node. Setting $V_o=0$ removes the feedback, so this is <b>voltage sampling</b>. $R_F$ injects current into the gate node at the input (KCL) and the source is a current source, so it is <b>shunt mixing</b>. $\beta=I_f/V_o=-1/R_F$.`},
+ {id:'shse',name:'Op-amp current amplifier',w:400,h:245,draw:()=>
+   opamp(200,110,false)+isrc(60,120,'I_s')+ln([60,107],[60,90],[200,90])+dot(130,90)+ln([60,133],[60,185])+gnd(60,185)+
+   ln([200,130],[185,130],[185,142])+gnd(185,142)+
+   ln([270,110],[300,110])+res(300,110,300,165)+dot(300,165)+res(300,165,300,215)+gnd(300,215)+
+   res(300,165,160,165)+ln([160,165],[130,165],[130,90])+
+   lab(318,138,'R_L')+lab(318,192,'R_1')+lab(230,190,'R_2','middle',40)+lab(335,100,'I_o\\downarrow','start',60),
+   samp:'I',mix:'shunt',type:'current amplifier',
+   why:R`$I_o$ flows through $R_L$ and down into $R_1$. $R_2$ samples a part of $I_o$ from this node. Even with a shorted load $I_o$ stays the same, so this is <b>current sampling</b>. $I_f$ enters the inverting input node (virtual ground) as a current, so it is <b>shunt mixing</b>. Ideally $I_o=I_s\left(1+\dfrac{R_2}{R_1}\right)$.`}
+];
+
+/* ================= grafik (log-x) ================= */
+function plot(canvas,o){
+  const dpr=window.devicePixelRatio||1,W=canvas.clientWidth,H=canvas.clientHeight;
+  canvas.width=W*dpr;canvas.height=H*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);c.clearRect(0,0,W,H);
+  const L=58,Rr=16,T=16,B=36,pw=W-L-Rr,ph=H-T-B,lx0=Math.log10(o.xmin),lx1=Math.log10(o.xmax);
+  const X=f=>L+(Math.log10(f)-lx0)/(lx1-lx0)*pw,Y=v=>T+(1-(v-o.ymin)/(o.ymax-o.ymin))*ph;
+  c.font='12px Inter, system-ui';c.fillStyle='#8b93a7';c.strokeStyle='#262b36';c.lineWidth=1;
+  for(let d=Math.ceil(lx0);d<=Math.floor(lx1);d++){const x=X(10**d);c.beginPath();c.moveTo(x,T);c.lineTo(x,T+ph);c.stroke();c.textAlign='center';
+    c.fillText(d>=9?'1G':d>=6?(10**(d-6))+'M':d>=3?(10**(d-3))+'k':String(10**d),x,H-16)}
+  const step=o.ystep||20;
+  for(let v=Math.ceil(o.ymin/step)*step;v<=o.ymax;v+=step){const y=Y(v);c.beginPath();c.moveTo(L,y);c.lineTo(L+pw,y);c.stroke();c.textAlign='right';c.fillText(v,L-8,y+4)}
+  c.textAlign='center';c.fillText('frequency (Hz)',L+pw/2,H-2);
+  c.save();c.translate(13,T+ph/2);c.rotate(-Math.PI/2);c.fillText(o.ylabel,0,0);c.restore();
+  c.save();c.beginPath();c.rect(L,T,pw,ph);c.clip();
+  (o.hlines||[]).forEach(h=>{c.strokeStyle=h.color;c.setLineDash(h.dash||[6,5]);c.lineWidth=1.6;c.beginPath();c.moveTo(L,Y(h.y));c.lineTo(L+pw,Y(h.y));c.stroke();c.setLineDash([]);
+    if(h.label){c.fillStyle=h.color;c.textAlign='left';c.fillText(h.label,L+8,Y(h.y)-6)}});
+  (o.vlines||[]).forEach(v=>{if(!(v.x>o.xmin&&v.x<o.xmax))return;c.strokeStyle=v.color;c.setLineDash([4,4]);c.lineWidth=1.6;c.beginPath();c.moveTo(X(v.x),T);c.lineTo(X(v.x),T+ph);c.stroke();c.setLineDash([]);
+    if(v.label){c.fillStyle=v.color;c.textAlign='left';c.fillText(v.label,X(v.x)+5,T+15+(v.row||0)*15)}});
+  o.curves.forEach(cv=>{c.strokeStyle=cv.color;c.lineWidth=2.8;c.lineJoin='round';c.beginPath();
+    for(let i=0;i<=500;i++){const f=10**(lx0+i/500*(lx1-lx0));const y=Y(cv.fn(f));i?c.lineTo(X(f),y):c.moveTo(X(f),y)}c.stroke()});
+  c.restore();c.strokeStyle='#303645';c.strokeRect(L,T,pw,ph);
+  if(o.legend){let lx=L+14,ly=T+ph-14-(o.legend.length-1)*20;c.textAlign='left';o.legend.forEach((l,i)=>{c.fillStyle=l.color;c.fillRect(lx,ly+i*20-8,18,4);c.fillStyle='#e6e8ee';c.fillText(l.text,lx+26,ly+i*20-2)})}
+}
+
+/* ================= THREE.JS: 3D feedback loop ================= */
+function textSprite(main,sub,color='#e6e8ee',size=0.9){
+  const cv=document.createElement('canvas');cv.width=256;cv.height=160;const c=cv.getContext('2d');
+  c.fillStyle=color;c.textBaseline='middle';c.font='italic 600 84px "Source Serif 4", Georgia, serif';
+  const w=c.measureText(main).width;const startX=(256-w-(sub?34:0))/2;c.fillText(main,startX,76);
+  if(sub){c.font='italic 600 52px "Source Serif 4", Georgia, serif';c.fillText(sub,startX+w+4,100)}
+  const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(size*1.6,size,1);sp.renderOrder=10;return sp;
+}
+function LoopScene(host){
+  const W=host.clientWidth||600,H=host.clientHeight||400;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(W,H);host.appendChild(renderer.domElement);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,W/H,.1,100);cam.position.set(0,1.0,11.4);cam.lookAt(0,-1.0,0);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x1a1e27,1.05));
+  const dl=new THREE.DirectionalLight(0xffffff,.95);dl.position.set(5,9,8);scene.add(dl);
+  const g=new THREE.Group();scene.add(g);
+  const mat=(c,r=.45)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.05});
+  // bloklar
+  const sum=new THREE.Mesh(new THREE.SphereGeometry(.62,40,28),mat(0xffffff,.35));sum.position.set(-2.6,0,0);g.add(sum);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.63,.045,12,48),mat(0x9aa3b8));ring.position.copy(sum.position);g.add(ring);
+  const tri=new THREE.Shape();tri.moveTo(-.95,-1.05);tri.lineTo(-.95,1.05);tri.lineTo(1.0,0);tri.closePath();
+  const A=new THREE.Mesh(new THREE.ExtrudeGeometry(tri,{depth:.7,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:4}),mat(0x22d3ee,.4));
+  A.position.set(-.02,0,-.35);g.add(A);
+  const B=new THREE.Mesh(new THREE.BoxGeometry(1.9,.95,.9),mat(0xf59e0b,.4));B.position.set(0,-2.4,0);g.add(B);
+  // teller
+  const wmat=mat(0x6b7488,.6);
+  function wire(p,q){const a=new THREE.Vector3(...p),b=new THREE.Vector3(...q),d=b.clone().sub(a),m=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,d.length(),10),wmat);
+    m.position.copy(a.clone().add(b).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());g.add(m);return m;}
+  const wireBy={};
+  const P={in:[[-5.2,0,0],[-3.25,0,0]],err:[[-1.98,0,0],[-.95,0,0]],out:[[.95,0,0],[5.2,0,0]],fb:[[3.4,0,0],[3.4,-2.4,0],[.95,-2.4,0],[-.95,-2.4,0],[-2.6,-2.4,0],[-2.6,-.62,0]]};
+  Object.keys(P).forEach(k=>{wireBy[k]=[];const pl=P[k];for(let i=0;i<pl.length-1;i++)wireBy[k].push(wire(pl[i],pl[i+1]))});
+  [[3.4,0,0],[3.4,-2.4,0],[-2.6,-2.4,0]].forEach(p=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),wmat);s.position.set(...p);g.add(s)});
+  // etiketler
+  const lb=(m,s,x,y,col,sz)=>{const t=textSprite(m,s,col,sz||.85);t.position.set(x,y,.9);g.add(t);return t};
+  lb('Σ','',-2.6,.0,'#e6e8ee',.75);lb('A','',-.05,.0,'#ffffff',.95);lb('β','',0,-2.4,'#ffffff',.95);
+  const xsLabel=lb('X','s',-4.3,.62,'#8b93a7');lb('X','i',-1.5,.62,'#f87171');lb('X','o',4.3,.62,'#22d3ee');lb('X','f',3.4,-1.3,'#f59e0b');
+  // particles
+  const paths={};Object.keys(P).forEach(k=>{const pts=P[k].map(p=>new THREE.Vector3(...p));let L=0;const seg=[];for(let i=0;i<pts.length-1;i++){const l=pts[i].distanceTo(pts[i+1]);seg.push([pts[i],pts[i+1],L,l]);L+=l}paths[k]={seg,L}});
+  const col={in:0x8b93a7,err:0xf87171,out:0x22d3ee,fb:0xf59e0b},parts=[];
+  Object.keys(paths).forEach(k=>{const n=Math.max(4,Math.round(paths[k].L*1.1));for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshStandardMaterial({color:col[k],roughness:.3,emissive:col[k],emissiveIntensity:.25}));
+    g.add(m);parts.push({k,m,u:i/n})}});
+  const sz={in:.1,err:.1,out:.1,fb:.1};
+  const S2=m=>Math.min(.34,.045+.075*Math.log10(1+4*m));
+  const state={T:9,A:100};
+  function setT(T,Aol){state.T=T;state.A=Aol||100;const A0=state.A,Xi=1/(1+T),Xo=A0/(1+T),Xf=T/(1+T);
+    sz.in=S2(1);sz.err=S2(Xi);sz.out=S2(Xo/A0*Math.min(A0,30));sz.fb=S2(Xf);}
+  setT(9,100);
+  let osc=false,amp=.02,Tosc=1.2;
+  function setOsc(on,T){osc=on;Tosc=T;xsLabel.visible=!on;wireBy.in.forEach(w=>w.visible=!on);if(on&&amp<.003)amp=.02}
+  // interaction
+  let rot=0.0,drag=null,auto=true;
+  renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,r:rot};auto=false;renderer.domElement.setPointerCapture(e.pointerId)});
+  renderer.domElement.addEventListener('pointermove',e=>{if(drag)rot=Math.max(-.9,Math.min(.9,drag.r+(e.clientX-drag.x)/220))});
+  renderer.domElement.addEventListener('pointerup',()=>{drag=null;setTimeout(()=>auto=true,2500)});
+  let t0=performance.now(),alive=true;
+  function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  new ResizeObserver(resize).observe(host);
+  function frame(now){
+    if(!host.isConnected){alive=false;renderer.dispose();return}
+    const dt=Math.min(.05,(now-t0)/1000);t0=now;
+    if(auto)rot=Math.sin(now/3200)*.32;
+    g.rotation.y+=(rot-g.rotation.y)*.08;g.rotation.x=-.12;
+    if(osc){const r=(Tosc-1)*1.3;amp+=amp*r*(1-amp*amp)*dt;if(amp<.003&&Tosc>=1)amp=.02;if(amp<.003)amp=.0005;
+      const v=amp<.004?.001:S2(amp*3.2);sz.in=0;sz.err=v;sz.out=v;sz.fb=v;}
+    parts.forEach(p=>{p.m.visible=!(osc&&p.k==='in');p.u=(p.u+dt*.17)%1;const pa=paths[p.k],d=p.u*pa.L;let s=pa.seg.find(s=>d<=s[2]+s[3])||pa.seg[pa.seg.length-1];
+      const f=(d-s[2])/s[3];p.m.position.lerpVectors(s[0],s[1],Math.max(0,Math.min(1,f)));const r=sz[p.k];p.m.scale.setScalar(r*(.92+.08*Math.sin(now/260+p.u*9)))});
+    renderer.render(scene,cam);requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+  return{setT,setOsc,getAmp:()=>amp};
+}
+
+/* ================= TAB: SUMMARY ================= */
+let loopT=9;
+function tabOzet(el){
+  el.innerHTML=R`
+  <div class="card hero">
+    <div>
+      <div class="eyebrow">Feedback</div>
+      <h1>One logic, <em>four topologies.</em></h1>
+      <p class="lead">Look at the output first, then at the input. The formulas follow by themselves. Drag the loop on the right to rotate it and use the slider below to change the loop gain $T$.</p>
+      <div class="slider" style="grid-template-columns:70px 1fr 90px;margin-top:20px"><span>$T=\beta A$</span><input type="range" id="tt" min="0" max="2" step="0.01"><output id="tto"></output></div>
+      <div class="stats" id="hst"></div>
+    </div>
+    <div class="scene" id="scene"></div>
+  </div>
+
+  <div class="grid2">
+   <div class="card"><h2>Basic equation</h2>
+     <div class="formula">$A_f=\dfrac{A}{1+\beta A}=\dfrac{A}{1+T}$</div>
+     <p>$1+T$ is the amount of feedback. If $T\gg1$ then $A_f\approx 1/\beta$: the gain is now set by the passive $\beta$ network, not by the transistor.</p>
+     <div class="note g"><b>Golden rule.</b> The <b>first word</b> of the topology name sets the <b>input</b> resistance and the <b>second</b> sets the <b>output</b> resistance. <b>Series</b> <b>increases</b> a resistance by $(1+T)$, <b>shunt</b> <b>decreases</b> it by $(1+T)$.</div>
+   </div>
+   <div class="card"><h2>Why is that?</h2>
+     <p>Feedback moves the amplifier closer to the ideal one:</p>
+     <ul class="clean">
+      <li>A voltage input behaves like a voltmeter: $R_i\to\infty$, i.e. <b>series</b>.</li>
+      <li>A current input behaves like an ammeter: $R_i\to0$, i.e. <b>shunt</b>.</li>
+      <li>A voltage output is an ideal voltage source: $R_o\to0$, i.e. <b>shunt</b>.</li>
+      <li>A current output is an ideal current source: $R_o\to\infty$, i.e. <b>series</b>.</li>
+     </ul>
+     <div class="note n">The price: the gain drops by $(1+T)$. If the phase margin shrinks there is a risk of oscillation.</div>
+   </div>
+  </div>
+
+  <div class="card"><h2>The four topologies in one table</h2>
+  <table>
+   <tr><th>Amplifier type</th><th>Topology</th><th>$\beta$</th><th>$A_f$</th><th>$R_{i,f}$</th><th>$R_{o,f}$</th></tr>
+   <tr><td class="tv">Voltage<br>$A_v$ (V/V)</td><td><b>Series–Shunt</b><br><span class="pill">Voltage–Series</span></td><td>$V_f/V_o$</td><td>$\dfrac{A_v}{1+T}$</td><td class="up">$R_i(1+T)$ ↑</td><td class="down">$\dfrac{R_o}{1+T}$ ↓</td></tr>
+   <tr><td class="ti">Current<br>$A_i$ (A/A)</td><td><b>Shunt–Series</b><br><span class="pill">Current–Shunt</span></td><td>$I_f/I_o$</td><td>$\dfrac{A_i}{1+T}$</td><td class="down">$\dfrac{R_i}{1+T}$ ↓</td><td class="up">$R_o(1+T)$ ↑</td></tr>
+   <tr><td class="tv">Transconductance<br>$G_m$ (A/V)</td><td><b>Series–Series</b><br><span class="pill">Current–Series</span></td><td>$V_f/I_o$ ($\Omega$)</td><td>$\dfrac{G_m}{1+T}$</td><td class="up">$R_i(1+T)$ ↑</td><td class="up">$R_o(1+T)$ ↑</td></tr>
+   <tr><td class="ti">Transresistance<br>$R_m$ (V/A)</td><td><b>Shunt–Shunt</b><br><span class="pill">Voltage–Shunt</span></td><td>$I_f/V_o$ (S)</td><td>$\dfrac{R_m}{1+T}$</td><td class="down">$\dfrac{R_i}{1+T}$ ↓</td><td class="down">$\dfrac{R_o}{1+T}$ ↓</td></tr>
+  </table></div>
+
+  <div class="grid2">
+  <div class="card"><h2>Bandwidth and desensitivity</h2>
+    <div class="formula">$f_{H,f}=f_H(1+T)\qquad f_{L,f}=\dfrac{f_L}{1+T}$</div>
+    <p>Gain × bandwidth stays constant (single-pole amplifier). The sensitivity of the gain to variations also drops by $(1+T)$:</p>
+    <div class="formula">$\dfrac{dA_f}{A_f}=\dfrac{1}{1+T}\,\dfrac{dA}{A}$</div></div>
+  <div class="card sol"><h2>Step-by-step solution recipe</h2>
+   <ol>
+    <li><b>Sampling:</b> Short the load ($V_o=0$). If the feedback vanishes it is <b>voltage</b> sampling, if it persists it is <b>current</b> sampling.</li>
+    <li><b>Mixing:</b> Is the $\beta$ output in series with the source (KVL) or at the same node (KCL)?</li>
+    <li><b>Name the topology.</b> This fixes the unit of $A$ and the directions of $R_i,R_o$.</li>
+    <li><b>Draw the $A$ circuit</b> (including the loading of $\beta$):
+      <ul class="clean"><li>For voltage sampling <b>short</b> the output, for current sampling <b>open</b> the output loop.</li>
+      <li>For series mixing <b>open</b> the input, for shunt mixing <b>short</b> the input.</li></ul></li>
+    <li><b>Find $\beta$:</b> Zero the source, apply the output quantity and compute $X_f/X_o$.</li>
+    <li>$T=\beta A$, then $A_f$, $R_{if}$, $R_{of}$. At the end, check whether $R_L$ is included.</li>
+   </ol></div>
+  </div>`;
+  rm(el);
+  const scene=LoopScene($('#scene',el));
+  const tt=$('#tt',el);tt.value=Math.log10(Math.max(.01,loopT));
+  function upd(){const T=10**tt.value;loopT=T;scene.setT(T,100);$('#tto',el).innerHTML=K('='+nt(T,3));
+    $('#hst',el).innerHTML=`<div class="stat"><small>Gain, for A = 100</small><b>${K('A_f='+nt(100/(1+T),3))}</b></div><div class="stat"><small>Error</small><b>${K('\\approx '+nt(100/(1+T),3)+'\\%')}</b></div><div class="stat"><small>Bandwidth</small><b>${K('\\times'+nt(1+T,3))}</b></div>`;}
+  tt.oninput=upd;upd();
+}
+
+/* ================= TAB: TOPOLOGY ================= */
+let topoState={ci:null,done:false};
+const TOPO_NAMES={'V-series':'Series–Shunt (Voltage–Series)','V-shunt':'Shunt–Shunt (Voltage–Shunt)','I-series':'Series–Series (Current–Series)','I-shunt':'Shunt–Series (Current–Shunt)'};
+function tabTopo(el){
+  function newQ(){let i;do{i=Math.floor(Math.random()*CIRCUITS.length)}while(i===topoState.ci);topoState={ci:i,done:false};draw()}
+  function draw(){
+    const c=CIRCUITS[topoState.ci],sc=store.get().topo||[0,0];
+    el.innerHTML=`<div class="card"><div class="eyebrow">Topology identification</div><h2>${c.name}</h2>
+      <p class="score">Score: ${sc[1]} / ${sc[0]} correct. First try shorting the load, then check whether the input is KVL or KCL.</p>
+      ${svg(c.w,c.h,c.draw())}
+      <div class="grid2" style="margin-top:22px"><div><h3>1 · What is sampled at the output?</h3><div class="opt"><label><input type="radio" name="sm" value="V">Voltage ($V_o$)</label><label><input type="radio" name="sm" value="I">Current ($I_o$)</label></div></div>
+      <div><h3>2 · How is it mixed at the input?</h3><div class="opt"><label><input type="radio" name="mx" value="series">Series (KVL)</label><label><input type="radio" name="mx" value="shunt">Shunt (KCL)</label></div></div></div>
+      <div class="row"><button class="btn" id="chk">Check</button><button class="btn sec" id="nxt">Next circuit</button></div><div id="res"></div></div>`;
+    rm(el);
+    $('#chk',el).onclick=()=>{
+      const sm=(el.querySelector('input[name=sm]:checked')||{}).value,mx=(el.querySelector('input[name=mx]:checked')||{}).value;
+      if(!sm||!mx){$('#res',el).innerHTML='<div class="note r">Select both.</div>';return}
+      const ok=sm===c.samp&&mx===c.mix;if(!topoState.done)store.add('topo',ok);topoState.done=true;
+      $('#res',el).innerHTML=`<div class="note ${ok?'g':'r'}"><b>${ok?'Correct.':'Wrong.'}</b> Answer: <b>${c.samp==='V'?'voltage sampling':'current sampling'}</b> and <b>${c.mix==='series'?'series':'shunt'} mixing</b>. Topology: <b>${TOPO_NAMES[c.samp+'-'+c.mix]}</b>, amplifier type: ${c.type}.</div>
+       <div class="note n">${c.why}</div>
+       <div class="note b">The input resistance <b>${c.mix==='series'?'increases':'decreases'}</b> by $(1+T)$ and the output resistance <b>${c.samp==='V'?'decreases':'increases'}</b> by $(1+T)$.</div>`;
+      rm($('#res',el));};
+    $('#nxt',el).onclick=newQ;
+  }
+  if(topoState.ci===null)newQ();else draw();
+}
+
+/* ================= TAB: SIMULATOR ================= */
+function sl(id,label,min,max,step,val){return `<div class="slider"><span>${label}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output id="${id}o"></output></div>`}
+const stat=(l,v)=>`<div class="stat"><small>${l}</small><b>${v}</b></div>`;
+function tabSim(el){
+  el.innerHTML=`<div class="card"><div class="eyebrow">Simulator</div><h2>Trade gain for bandwidth</h2>
+   <p>Single-pole amplifier. As $T$ grows the gain drops by $(1+T)$ and the cutoff frequency rises by $(1+T)$.</p>
+   ${sl('a0','Open-loop $A_0$',20,120,1,80)}${sl('fh','Pole $f_H$',1,6,0.05,3)}${sl('be','Feedback $\\beta$',-4,0,0.02,-2)}
+   <canvas class="plot" id="cv"></canvas><div class="stats" id="st"></div><div id="msg"></div></div>`;
+  rm(el);const g=id=>$('#'+id,el);
+  function upd(){
+    const A0=10**(g('a0').value/20),fH=10**g('fh').value,b=10**g('be').value,T=A0*b,Af=A0/(1+T),fHf=fH*(1+T);
+    g('a0o').innerHTML=K(g('a0').value+'\\,\\mathrm{dB}');g('fho').innerHTML=K(nt(fH,3)+'\\,\\mathrm{Hz}');g('beo').innerHTML=K(nt(b,3));
+    plot(g('cv'),{xmin:1,xmax:1e9,ymin:-20,ymax:130,ystep:20,ylabel:'|A| (dB)',
+      curves:[{fn:f=>20*Math.log10(A0/Math.hypot(1,f/fH)),color:'#e6e8ee'},{fn:f=>20*Math.log10(Af/Math.hypot(1,f/fHf)),color:'#22d3ee'}],
+      vlines:[{x:fH,color:'#8b93a7',label:'f_H'},{x:fHf,color:'#22d3ee',label:'f_H,f',row:1}],hlines:[{y:0,color:'#4b5265'}],
+      legend:[{color:'#e6e8ee',text:'without feedback'},{color:'#22d3ee',text:'with feedback'}]});
+    g('st').innerHTML=stat('Loop gain',K('T='+nt(T,3)))+stat('Amount of feedback',K('1+T='+nt(1+T,3)))+stat('Closed-loop gain',K('A_f='+nt(Af,3)))+stat('Ideal',K('1/\\beta='+nt(1/b,3)))+stat('New cutoff frequency',K('f_{H,f}='+nt(fHf,3)+'\\,\\mathrm{Hz}'))+stat('Gain×bandwidth (GBW)',K(nt(A0*fH,3)+'\\,\\mathrm{Hz}'));
+    g('msg').innerHTML=T<10?`<div class="note o">Since $T$ is small the approximation $A_f\\approx1/\\beta$ is poor. The error is about ${fmt(100/(1+T),3)}%.</div>`:`<div class="note g">$T\\gg1$: $A_f\\approx1/\\beta$ is valid. The approximation error is about ${fmt(100/(1+T),3)}%.</div>`;rm(g('msg'));
+  }
+  el.querySelectorAll('input[type=range]').forEach(i=>i.oninput=upd);upd();
+}
+
+/* ================= TAB: STABILITY ================= */
+function tabStab(el){
+  el.innerHTML=`<div class="card"><div class="eyebrow">Stability</div><h2>Phase margin and gain margin</h2>
+  <p>Three-pole amplifier: $A(s)=\\dfrac{A_0}{(1+s/\\omega_{p1})(1+s/\\omega_{p2})(1+s/\\omega_{p3})}$. Look at the phase where the gain curve crosses the $1/\\beta$ line.</p>
+  ${sl('a0','$A_0$',40,120,1,80)}${sl('p1','Pole $f_{p1}$',1,6,0.05,3)}${sl('p2','Pole $f_{p2}$',2,8,0.05,5)}${sl('p3','Pole $f_{p3}$',3,9,0.05,6.5)}${sl('ib','$1/\\beta$',0,100,1,40)}
+  <canvas class="plot" id="cm"></canvas><canvas class="plot" id="cp" style="margin-top:12px;height:250px"></canvas><div class="stats" id="st"></div><div id="msg"></div></div>`;
+  rm(el);const g=id=>$('#'+id,el);
+  function upd(){
+    const A0=10**(g('a0').value/20),p=[g('p1'),g('p2'),g('p3')].map(i=>10**i.value),ib=+g('ib').value,b=10**(-ib/20);
+    g('a0o').innerHTML=K(g('a0').value+'\\,\\mathrm{dB}');g('ibo').innerHTML=K(ib+'\\,\\mathrm{dB}');['p1','p2','p3'].forEach(id=>g(id+'o').innerHTML=K(nt(10**g(id).value,3)+'\\,\\mathrm{Hz}'));
+    const mag=f=>A0/p.reduce((a,pi)=>a*Math.hypot(1,f/pi),1),ph=f=>-p.reduce((a,pi)=>a+Math.atan(f/pi),0)*180/Math.PI;
+    const bis=(fn,lo,hi)=>{let a=Math.log10(lo),c=Math.log10(hi);for(let i=0;i<80;i++){const m=(a+c)/2;fn(10**m)?a=m:c=m}return 10**a};
+    const f180=bis(f=>ph(f)>-180,p[0]/1e3,p[2]*1e3),m180=mag(f180),T0=A0*b;let fc=null,pm=null;
+    if(T0>1){fc=bis(f=>mag(f)*b>1,p[0]/1e3,p[2]*1e4);pm=180+ph(fc)}
+    const gm=-20*Math.log10(b*m180);
+    plot(g('cm'),{xmin:1,xmax:1e9,ymin:-40,ymax:130,ystep:20,ylabel:'|A| (dB)',curves:[{fn:f=>20*Math.log10(mag(f)),color:'#e6e8ee'}],hlines:[{y:ib,color:'#f59e0b',label:'1/β'}],
+      vlines:[{x:f180,color:'#f87171',label:'f₁₈₀'}].concat(fc?[{x:fc,color:'#34d399',label:'f_c',row:1}]:[])});
+    plot(g('cp'),{xmin:1,xmax:1e9,ymin:-270,ymax:0,ystep:45,ylabel:'phase (°)',curves:[{fn:ph,color:'#22d3ee'}],hlines:[{y:-180,color:'#f87171',label:'−180°'}],vlines:[{x:f180,color:'#f87171'}].concat(fc?[{x:fc,color:'#34d399'}]:[])});
+    g('st').innerHTML=stat('Frequency at −180° phase',K('f_{180}='+nt(f180,3)+'\\,\\mathrm{Hz}'))+stat('Gain there',K('|A|='+nt(m180,3)))+stat('Stability limit',K('\\beta_{max}='+nt(1/m180,3)))+stat('Gain margin',K('GM='+nt(gm,3)+'\\,\\mathrm{dB}'))+stat('Phase margin',pm===null?'—':K('PM='+nt(pm,3)+'^\\circ'));
+    g('msg').innerHTML=`<div class="note ${gm>0?(pm!==null&&pm<45?'o':'g'):'r'}">${gm>0?(T0>1?(pm<45?'Stable, but the phase margin is below $45^\\circ$: the closed loop will show overshoot and ringing.':'Stable: both the gain margin and the phase margin are positive.'):'$T_0<1$: the loop gain never reaches 1, so the system is stable.'):'<b>Unstable.</b> The loop gain is greater than 1 at $f_{180}$, so the circuit oscillates.'}</div>`;rm(g('msg'));
+  }
+  el.querySelectorAll('input[type=range]').forEach(i=>i.oninput=upd);upd();
+}
+
+/* ================= PROBLEM GENERATORS ================= */
+const NAMES=['Series–Shunt (Voltage–Series)','Shunt–Series (Current–Shunt)','Series–Series (Current–Series)','Shunt–Shunt (Voltage–Shunt)'];
+const GEN=[
+ {id:'g1',title:'Four topologies, numeric',sub:'Gain, input/output resistance and bandwidth',make(){
+   const t=pick([0,1,2,3]);
+   const spec=[{k:'voltage',Au:'V/V',AuT:R`\mathrm{V/V}`,bu:R`\mathrm{V/V}`,As:[100,200,500,1000,2000],Ri:'×',Ro:'÷'},
+               {k:'current',Au:'A/A',AuT:R`\mathrm{A/A}`,bu:R`\mathrm{A/A}`,As:[50,100,200,500],Ri:'÷',Ro:'×'},
+               {k:'transconductance',Au:'mS',AuT:R`\mathrm{mS}`,bu:R`\mathrm{k\Omega}`,As:[5,10,20,40],Ri:'×',Ro:'×'},
+               {k:'transresistance',Au:'kΩ',AuT:R`\mathrm{k\Omega}`,bu:R`\mathrm{mS}`,As:[10,20,50,100],Ri:'÷',Ro:'÷'}][t];
+   const A=pick(spec.As),T0=pick([4,9,19,24,49,99]),b=sig(T0/A,3),T=A*b,Ri=pick([1,2,5,10,20]),Ro=pick([0.5,1,2,5,10]),fH=pick([10,20,50,100,200,500]);
+   const Af=A/(1+T),Rif=spec.Ri==='×'?Ri*(1+T):Ri/(1+T),Rof=spec.Ro==='×'?Ro*(1+T):Ro/(1+T),fHf=fH*(1+T);
+   return{text:R`<b>${NAMES[t]}</b> feedback is applied to a <b>${spec.k} amplifier</b>. The basic amplifier, including the loading of $\beta$, has $A=${A}\,${spec.AuT}$, $R_i=${Ri}${kO}$, $R_o=${Ro}${kO}$ and a single-pole $f_H=${fH}\,\mathrm{kHz}$. The feedback factor is $\beta=${b}\,${spec.bu}$.`,
+    ans:[{l:'A_f',u:spec.AuT,v:Af},{l:'R_{i,f}',u:R`\mathrm{k\Omega}`,v:Rif},{l:'R_{o,f}',u:R`\mathrm{k\Omega}`,v:Rof},{l:'f_{H,f}',u:R`\mathrm{kHz}`,v:fHf}],
+    steps:[R`$T=\beta A=${b}\times${A}=\mathbf{${nt(T)}}$, so $1+T=${nt(1+T)}$.`,
+     R`$A_f=\dfrac{A}{1+T}=\dfrac{${A}}{${nt(1+T)}}=\mathbf{${nt(Af)}}\,${spec.AuT}$.`,
+     R`${NAMES[t]}: the input side is ${spec.Ri==='×'?'<b>series</b>, the resistance increases':'<b>shunt</b>, the resistance decreases'}. $R_{i,f}=${spec.Ri==='×'?R`R_i(1+T)`:R`\dfrac{R_i}{1+T}`}=\mathbf{${nt(Rif)}}${kO}$.`,
+     R`The output side is ${spec.Ro==='×'?'<b>current sampling (series)</b>, the resistance increases':'<b>voltage sampling (shunt)</b>, the resistance decreases'}. $R_{o,f}=${spec.Ro==='×'?R`R_o(1+T)`:R`\dfrac{R_o}{1+T}`}=\mathbf{${nt(Rof)}}${kO}$.`,
+     R`$f_{H,f}=f_H(1+T)=${fH}\times${nt(1+T)}=\mathbf{${nt(fHf)}}\,\mathrm{kHz}$.`]}}},
+ {id:'g2',title:'Non-inverting op-amp',sub:'Finite gain, error and required open-loop gain',make(){
+   const R1=pick([1,2,5,10]),k=pick([4,9,19,49,99]),R2=R1*k,A0=pick([1e3,1e4,2e4,5e4,1e5]),x=pick([1,0.5,0.1]);
+   const b=R1/(R1+R2),T=A0*b,id=1+R2/R1,Af=A0/(1+T),err=(id-Af)/id*100,Tmin=100/x-1,A0min=Tmin/b;
+   return{text:R`In a non-inverting op-amp amplifier $R_1=${R1}${kO}$, $R_2=${R2}${kO}$ and the open-loop gain of the op-amp is $A_0=${nt(A0,2)}$. Neglect the output resistance and loading. Also find the smallest $A_0$ that keeps the gain error below ${x}%.`,
+    ans:[{l:R`\beta`,u:R`\mathrm{V/V}`,v:b},{l:R`\text{ideal gain } 1+R_2/R_1`,u:R`\mathrm{V/V}`,v:id},{l:R`\text{actual } A_f`,u:R`\mathrm{V/V}`,v:Af},{l:R`\text{gain error}`,u:'%',v:err},{l:R`A_{0,min}\ (\text{error}\le ${x}\%)`,u:R`\mathrm{V/V}`,v:A0min}],
+    steps:[R`Topology: <b>series–shunt</b>. $\beta=\dfrac{R_1}{R_1+R_2}=\dfrac{${R1}}{${R1+R2}}=\mathbf{${nt(b)}}$.`,R`Ideal gain: $\dfrac1\beta=1+\dfrac{R_2}{R_1}=\mathbf{${nt(id)}}$.`,
+     R`$T=A_0\beta=${nt(T)}$ and $A_f=\dfrac{A_0}{1+T}=\mathbf{${nt(Af)}}$.`,R`Error $=\dfrac{\text{ideal}-\text{actual}}{\text{ideal}}=\dfrac{1}{1+T}=\mathbf{${nt(err)}\%}$.`,
+     R`$\dfrac1{1+T}\le\dfrac{${x}}{100}\Rightarrow T\ge${nt(Tmin)}\Rightarrow A_0\ge\dfrac{T}{\beta}=\dfrac{${nt(Tmin)}}{${nt(b)}}=\mathbf{${nt(A0min)}}$.`]}}},
+ {id:'g3',title:'Inverting op-amp',sub:'Loop gain, gain, input resistance, error',make(){
+   const R1=pick([1,2,5,10]),k=pick([4,9,19,49]),R2=R1*k,A0=pick([1e3,1e4,5e4,1e5]);
+   const b=R1/(R1+R2),T=A0*b,Av=-(R2/R1)*T/(1+T),dRin=R2/(1+A0)*1000,err=100/(1+T);
+   return{text:R`In an inverting op-amp amplifier $R_1=${R1}${kO}$, $R_2=${R2}${kO}$ and $A_0=${nt(A0,2)}$. Also find how much larger the input resistance is than $R_1$ ($R_{in}-R_1$).`,
+    ans:[{l:R`T=\beta A_0`,u:'',v:T},{l:R`A_v=V_o/V_s\ (\text{signed})`,u:R`\mathrm{V/V}`,v:Av},{l:R`R_{in}-R_1`,u:R`\Omega`,v:dRin},{l:R`\text{gain error}`,u:'%',v:err}],
+    steps:[R`Topology: <b>shunt–shunt</b>. $\beta=\dfrac{R_1}{R_1+R_2}=${nt(b)}$ and $T=A_0\beta=\mathbf{${nt(T)}}$.`,R`Ideal gain: $-R_2/R_1=${-k}$. Actual gain: $A_v=-\dfrac{R_2}{R_1}\dfrac{T}{1+T}=\mathbf{${nt(Av)}}$.`,
+     R`Input: the resistance of the virtual-ground node is $\dfrac{R_2}{1+A_0}$ (Miller). $R_{in}=R_1+\dfrac{R_2}{1+A_0}$, so $R_{in}-R_1=\dfrac{${R2}\,\mathrm{k}\Omega}{1+${nt(A0,2)}}=\mathbf{${nt(dRin)}\,\Omega}$.`,R`Hata $=\dfrac1{1+T}=\mathbf{${nt(err)}\%}$.`]}}},
+ {id:'g4',title:'Find Rd',sub:'Source degeneration (series–series)',make(){
+   const gm=pick([2,4,5,10]),Rs=pick([0.2,0.5,1,2]),Rd0=pick([2,4,5,10]);
+   const T=gm*Rs,Gf=gm/(1+T),Av=Rd0*Gf,AvS=sig(Av,3),Rd=AvS/Gf;
+   return{text:R`In a CS amplifier (NMOS, $\lambda=0$) whose $R_S$ is not bypassed, $g_m=${gm}\,\mathrm{mS}$ and $R_S=${Rs}${kO}$. The design target is $|A_v|=\mathbf{${AvS}}$ ($V_o$ taken at the drain, no load). Identify the topology of the feedback formed by $R_S$ and find $R_D$.`,
+    ans:[{l:R`T=g_mR_S`,u:'',v:T},{l:R`G_{m,f}=\dfrac{g_m}{1+T}`,u:R`\mathrm{mS}`,v:Gf},{l:'R_D',u:R`\mathrm{k\Omega}`,v:Rd}],
+    steps:[R`Topology: <b>series–series</b> (current sampling + series mixing). $A=g_m$ and $\beta=R_S$, because $V_f=I_dR_S$.`,R`$T=g_mR_S=${gm}\times${Rs}=\mathbf{${nt(T)}}$.`,R`$G_{m,f}=\dfrac{g_m}{1+T}=\dfrac{${gm}}{${nt(1+T)}}=\mathbf{${nt(Gf)}\,\mathrm{mS}}$.`,
+     R`$|A_v|=G_{m,f}R_D\Rightarrow R_D=\dfrac{${AvS}}{${nt(Gf)}}=\mathbf{${nt(Rd)}}${kO}$.`]}}},
+ {id:'g5',title:'Stability',sub:'−180° frequency, β limit and gain margin',make(){
+   let p1,p2,p3,A0,m180,f180,ph,mag;
+   do{p1=pick([1,2,5,10]);p2=p1*pick([20,50,100]);p3=p2*pick([3,5,10]);A0=pick([1e3,1e4,1e5]);
+     const p=[p1,p2,p3];mag=f=>A0/p.reduce((a,x)=>a*Math.hypot(1,f/x),1);ph=f=>-p.reduce((a,x)=>a+Math.atan(f/x),0)*180/Math.PI;
+     let a=Math.log10(p1/1e3),c=Math.log10(p3*1e3);for(let i=0;i<80;i++){const m=(a+c)/2;ph(10**m)>-180?a=m:c=m}f180=10**a;m180=mag(f180)}while(m180<3||m180>2e3);
+   const bmax=1/m180,b=sig(pick([0.1,0.2,0.5,2,3])*bmax,2),GM=-20*Math.log10(b*m180);
+   return{text:R`Three-pole amplifier: $A_0=${nt(A0,2)}$, poles $f_{p1}=${p1}\,\mathrm{kHz}$, $f_{p2}=${p2}\,\mathrm{kHz}$, $f_{p3}=${p3}\,\mathrm{kHz}$. Feedback is applied with a frequency-independent $\beta=${b}$. Phase: $-\sum\arctan(f/f_{pi})$. If the gain margin is negative the system is unstable.`,
+    ans:[{l:R`f_{180}\ (\text{phase}=-180^\circ)`,u:R`\mathrm{kHz}`,v:f180},{l:R`|A(jf_{180})|`,u:R`\mathrm{V/V}`,v:m180},{l:R`\beta_{max}`,u:'',v:bmax},{l:R`GM\ (\text{given }\beta)`,u:R`\mathrm{dB}`,v:GM}],
+    steps:[R`$\arctan\frac{f}{${p1}\mathrm{k}}+\arctan\frac{f}{${p2}\mathrm{k}}+\arctan\frac{f}{${p3}\mathrm{k}}=180^\circ$ is solved numerically: $f_{180}=\mathbf{${nt(f180)}\,\mathrm{kHz}}$.`,
+     R`$|A(jf_{180})|=\dfrac{A_0}{\prod\sqrt{1+(f_{180}/f_{pi})^2}}=\mathbf{${nt(m180)}}$.`,R`For stability $\beta|A(jf_{180})|<1$, i.e. $\beta_{max}=\dfrac1{|A(jf_{180})|}=\mathbf{${nt(bmax)}}$.`,
+     R`$GM=-20\log(\beta|A(jf_{180})|)=-20\log(${b}\times${nt(m180)})=\mathbf{${nt(GM)}\,\mathrm{dB}}$ ${GM<0?'(negative, so <b>unstable</b>)':'(positive, so <b>stable</b>)'}.`]}}}
+];
+let qState={g:0,cur:null};
+const parseNum=s=>parseFloat(String(s).trim().replace(',','.'));
+function tabSoru(el){
+  function nextQ(){qState.cur=GEN[qState.g].make();draw()}
+  function draw(){
+    const sc=store.get(),q=qState.cur;
+    el.innerHTML=`<div class="card"><div class="eyebrow">Solve problems</div><h2>New numbers every time</h2>
+     <div class="chips">${GEN.map((g,i)=>`<button data-i="${i}" class="${i===qState.g?'on':''}"><b>${i+1} · ${g.title}</b><span>${g.sub}<br>${(sc[g.id]||[0,0])[1]} / ${(sc[g.id]||[0,0])[0]} correct</span></button>`).join('')}</div>
+     <div class="note n">${q.text}</div>
+     <div>${q.ans.map((a,i)=>`<div class="ans"><span>$${a.l}=$</span><input id="in${i}" type="text" inputmode="decimal" placeholder="number"><span class="u">${a.u?'$'+a.u+'$':''}</span></div>`).join('')}</div>
+     <div class="row"><button class="btn" id="chk">Check</button><button class="btn sec" id="shw">Show solution</button><button class="btn sec" id="nxt">New problem</button></div>
+     <p class="score">3% tolerance. For decimals you can type a dot or a comma.</p><div id="sol" class="sol"></div></div>`;
+    rm(el);
+    el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{qState.g=+b.dataset.i;nextQ()});
+    $('#chk',el).onclick=()=>{let all=true;
+      q.ans.forEach((a,i)=>{const inp=$('#in'+i,el),v=parseNum(inp.value),ok=isFinite(v)&&Math.abs(v-a.v)<=0.03*Math.abs(a.v)+1e-9;all=all&&ok;inp.className=ok?'ok':'bad'});
+      if(!q.scored){q.scored=true;store.add(GEN[qState.g].id,all)}
+      $('#sol',el).innerHTML=all?'<div class="note g"><b>All correct.</b> Try a new problem.</div>':'<div class="note r">Some answers are wrong. Use “Show solution” to study the steps, then move on to a new problem.</div>'};
+    $('#shw',el).onclick=()=>{$('#sol',el).innerHTML=`<div class="note b"><ol>${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;rm($('#sol',el))};
+    $('#nxt',el).onclick=nextQ;
+  }
+  if(!qState.cur)qState.cur=GEN[qState.g].make();draw();
+}
+
+/* ================= TAB: FALSTAD ================= */
+const FALSTAD=[
+ {name:'Non-inverting op-amp (series–shunt)',desc:'$R_1=1\\,\\mathrm{k}\\Omega$, $R_2=10\\,\\mathrm{k}\\Omega$, gain $1+R_2/R_1=11$. Input on top, output below. Double-click $R_2$ to change its value.',
+  cct:['$ 1 0.000005 10.2 50 5 50','v 96 208 96 144 0 1 200 0.2 0 0 0.5','w 96 144 240 144 0','w 96 208 96 224 0','g 96 224 96 240 0',
+   'a 240 160 320 160 1 15 -15 1000000 0 0 100000','w 176 176 208 176 0','w 208 176 240 176 0','r 208 176 208 208 0 1000','g 208 208 208 224 0','w 176 176 176 256 0','r 176 256 352 256 0 10000','w 352 256 352 160 0','w 320 160 352 160 0','w 352 160 384 160 0','r 384 160 384 224 0 10000','g 384 224 384 240 0','o 0 64 0 4099 0.5 0.1 0','o 4 64 0 4099 5 0.1 0',''].join('\n')},
+ {name:'Inverting op-amp (shunt–shunt)',desc:'$R_1=1\\,\\mathrm{k}\\Omega$, $R_2=10\\,\\mathrm{k}\\Omega$, gain $-R_2/R_1=-10$. The output is in antiphase with the input.',
+  cct:['$ 1 0.000005 10.2 50 5 50','v 80 192 80 144 0 1 200 0.2 0 0 0.5','w 80 192 80 208 0','g 80 208 80 224 0','r 80 144 176 144 0 1000','w 176 144 240 144 0','w 176 144 176 96 0','r 176 96 352 96 0 10000','w 352 96 352 160 0',
+   'a 240 160 320 160 0 15 -15 1000000 0 0 100000','w 224 176 240 176 0','g 224 176 224 192 0','w 320 160 352 160 0','w 352 160 384 160 0','r 384 160 384 224 0 10000','g 384 224 384 240 0','o 0 64 0 4099 0.5 0.1 0','o 8 64 0 4099 2 0.1 0',''].join('\n')},
+ {name:'RC low-pass filter',desc:'Source 200 Hz, cutoff frequency about 159 Hz. Look at the capacitor voltage on the scope.',
+  cct:'$ 1 0.000005 10.2 50 5 50\nv 176 176 176 96 0 1 200 5 0 0 0.5\nr 176 96 304 96 0 1000\nc 304 96 304 176 0 1e-6 0 0.001\nw 176 176 304 176 0\no 2 64 0 4099 5 0.1 0 2 2 3\n'}
+];
+let falIdx=0;
+function tabFal(el){
+  const f=FALSTAD[falIdx],url='https://www.falstad.com/circuit/circuitjs.html?running=true&cct='+encodeURIComponent(f.cct);
+  el.innerHTML=`<div class="card"><div class="eyebrow">Live simulation</div><h2>Falstad circuit simulator</h2>
+   <p>Open the circuit, click a component to change its value and watch the waveforms. An internet connection is required.</p>
+   <div class="chips">${FALSTAD.map((c,i)=>`<button data-i="${i}" class="${i===falIdx?'on':''}"><b>${c.name}</b><span>${c.desc}</span></button>`).join('')}</div>
+   <iframe class="fal" src="${url}" allow="fullscreen"></iframe>
+   <div class="row"><a class="btn sec" style="text-decoration:none" target="_blank" href="${url}">Open in a new tab</a></div></div>`;
+  rm(el);
+  el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{falIdx=+b.dataset.i;tabFal(el)});
+}
+
+/* ================= SKELETON ================= */
+const MODULES=[
+ {id:'fb',title:'Feedback',ready:true,tabs:[['ozet','Summary',tabOzet],['topo','Topology identification',tabTopo],['sim','Simulator',tabSim],['stab','Stability',tabStab],['soru','Solve problems',tabSoru],['fal','Falstad',tabFal]]},
+ {id:'fr',title:'Frequency Response',ready:false},{id:'df',title:'Differential Amplifier',ready:false},{id:'os',title:'Oscillators',ready:false},{id:'pa',title:'Power Amplifiers',ready:false},
+ {id:'bk',title:'Circuit Problems',ready:false},
+ {id:'ex',title:'Timed Exam',ready:false}
+];
+let cur={m:0,t:0};
+function render(){
+  $('#mods').innerHTML=MODULES.map((m,i)=>`<button class="${i===cur.m?'on':''} ${m.ready?'':'off'}" data-i="${i}">${m.title}${m.ready?'':'<small>soon</small>'}</button>`).join('');
+  $('#mods').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(MODULES[i].ready){cur={m:i,t:0};render()}});
+  const mod=MODULES[cur.m],main=$('#main');
+  main.innerHTML=`<div class="tabs">${mod.tabs.map((t,i)=>`<button class="${i===cur.t?'on':''}" data-i="${i}">${t[1]}</button>`).join('')}</div><div id="view"></div>`;
+  main.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{cur.t=+b.dataset.i;render();window.scrollTo(0,0)});
+  mod.tabs[cur.t][2]($('#view'));
+}
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(()=>{if(['sim','stab'].includes(MODULES[cur.m].tabs[cur.t][0]))render()},150)});
+</script>
+<script src="circ.js"></script>
+<script src="osc.js"></script><script src="freq.js"></script><script src="diff.js"></script><script src="power.js"></script>
+<script src="bank.js"></script><script src="exam.js"></script>
+<script src="lab.js"></script><script src="ui.js"></script>
+<script>document.fonts.ready.then(render);</script>
+</body>
+</html>

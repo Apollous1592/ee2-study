@@ -1,0 +1,10 @@
+*
+!.gitignore
+!index.html
+!elektronik2.html
+!*.js
+!theme.css
+!baslat.bat
+!vendor/
+!vendor/**
+vendor/circuits/

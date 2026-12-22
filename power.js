@@ -1,0 +1,114 @@
+/* ============ POWER AMPLIFIERS MODULE ============ */
+(function(){
+const RAW=String.raw,KO=RAW`\,\mathrm{k}\Omega`;
+const VT=0.026;
+
+function tabOzet(el){
+  el.innerHTML=RAW`
+  <div class="card"><div class="eyebrow">Power amplifiers</div><h1>Efficiency, <em>heat</em> and distortion.</h1>
+   <p class="lead">In an output stage power matters, not gain. Every problem asks for three things: the power delivered to the load, the power drawn from the supply and the power dissipated in the transistors.</p></div>
+  <div class="card"><h2>Three quantities</h2>
+   <div class="formula">$P_L=\dfrac{V_p^2}{2R_L},\qquad P_S=V_{CC}\,I_{avg},\qquad P_D=P_S-P_L,\qquad \eta=\dfrac{P_L}{P_S}$</div></div>
+  <div class="grid2">
+   <div class="card"><h2>Class A</h2>
+    <p>The transistor conducts over the whole period. The best efficiency is $25\%$ for an emitter follower biased by an ideal current source and $50\%$ for the transformer-coupled version.</p>
+    <p>$\eta_{max}=25\%$ requires $I_Q\ge V_{CC}/R_L$. With no signal the supply still draws the same power, so the efficiency is zero.</p></div>
+   <div class="card"><h2>Class B (push-pull)</h2>
+    <div class="formula">$\eta=\dfrac{\pi}{4}\dfrac{V_p}{V_{CC}}\ \Rightarrow\ \eta_{max}=78{,}5\%$</div>
+    <p>$P_S=\dfrac{2V_{CC}V_p}{\pi R_L}$. Worst-case dissipation occurs at $V_p=\dfrac{2V_{CC}}{\pi}$: $P_{D,total}=\dfrac{2V_{CC}^2}{\pi^2R_L}$, half in each transistor.</p></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h2>Class AB and crossover distortion</h2>
+    <p>In class B both transistors are off for $|v_i|<V_{BE}\approx0.7\,\mathrm V$, which leaves a dead zone at the output. Two diodes (or a $V_{BE}$ multiplier) apply $V_{BB}=2V_{BE}$ so that a small $I_Q$ flows.</p>
+    <p>$I_Q=I_S\,e^{V_{BE}/V_T}$ and the output resistance $r_{out}\approx\dfrac{1}{g_{m,n}+g_{m,p}}$.</p></div>
+   <div class="card"><h2>Thermal calculation</h2>
+    <div class="formula">$T_J=T_A+P_D\,(\theta_{JC}+\theta_{CS}+\theta_{SA})$</div>
+    <p>The allowed $P_D$ for a given $T_{J,max}$ follows from this. $\theta$ is in $\mathrm{^\circ C/W}$. In class AB a temperature rise increases $I_Q$ (thermal runaway), so the bias diodes must be in thermal contact with the transistors.</p></div>
+  </div>`;
+  rm(el);
+}
+
+/* ---------- Simulator ---------- */
+const ps={cls:'B',vp:7,q:0};
+function lin(cv,o){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const L=58,Rr=16,T=14,B=32,pw=W-L-Rr,ph=H-T-B,X=v=>L+(v-o.x0)/(o.x1-o.x0)*pw,Y=v=>T+(1-(v-o.y0)/(o.y1-o.y0))*ph;
+  c.font='12px Inter, system-ui';c.fillStyle='#8b93a7';c.strokeStyle='#262b36';c.lineWidth=1;
+  for(let i=0;i<=4;i++){const v=o.y0+(o.y1-o.y0)*i/4,y=Y(v);c.beginPath();c.moveTo(L,y);c.lineTo(L+pw,y);c.stroke();c.textAlign='right';c.fillText(+v.toFixed(2),L-8,y+4)}
+  for(let i=0;i<=4;i++){const v=o.x0+(o.x1-o.x0)*i/4,x=X(v);c.beginPath();c.moveTo(x,T);c.lineTo(x,T+ph);c.stroke();c.textAlign='center';c.fillText(+v.toFixed(2),x,H-14)}
+  c.textAlign='center';c.fillText(o.xl,L+pw/2,H-1);c.save();c.translate(13,T+ph/2);c.rotate(-Math.PI/2);c.fillText(o.yl,0,0);c.restore();
+  c.save();c.beginPath();c.rect(L,T,pw,ph);c.clip();
+  o.curves.forEach(k=>{c.strokeStyle=k.color;c.lineWidth=2.6;c.setLineDash(k.dash||[]);c.beginPath();for(let i=0;i<=500;i++){const x=o.x0+(o.x1-o.x0)*i/500,y=k.fn(x);i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y))}c.stroke();c.setLineDash([])});
+  if(o.mark!=null){c.strokeStyle='#34d399';c.setLineDash([4,4]);c.beginPath();c.moveTo(X(o.mark),T);c.lineTo(X(o.mark),T+ph);c.stroke();c.setLineDash([])}
+  c.restore();c.strokeStyle='#303645';c.strokeRect(L,T,pw,ph);
+  let ly=T+16;c.textAlign='left';o.curves.forEach(k=>{c.fillStyle=k.color;c.fillRect(L+12,ly-8,18,4);c.fillStyle='#e6e8ee';c.fillText(k.name,L+38,ly-2);ly+=18});
+}
+function tabSim(el){
+  const VCC=10,RL=8;
+  el.innerHTML=`<div class="card"><div class="eyebrow">Simulator</div><h2>$V_{CC}=10\\,\\mathrm V$, $R_L=8\\,\\Omega$ output stage</h2>
+   <div class="chips" style="grid-template-columns:repeat(3,minmax(0,200px))">${[['A','Class A','follower with current source'],['B','Class B','push-pull, no bias'],['AB','Class AB','with a small $I_Q$']].map(([k,n,d])=>`<button data-k="${k}" class="${ps.cls===k?'on':''}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+   ${sl('vp','Output peak $V_p$ (V)',0.5,10,0.1,ps.vp)}${sl('q','Bias ($I_Q$ percent, AB)',0,100,1,ps.q)}
+   <div class="stats" id="st"></div><div id="msg"></div>
+   <h3 style="margin-top:18px">Input and output waveform</h3><canvas class="plot" id="cw" style="height:260px"></canvas>
+   <h3 style="margin-top:18px">Efficiency curve $\\eta(V_p)$</h3><canvas class="plot" id="ce" style="height:240px"></canvas></div>`;
+  rm(el);const g=id=>$('#'+id,el);
+  el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{ps.cls=b.dataset.k;tabSim(el)});
+  const etaFn=(cls,vp,q)=>{
+    const I=vp/RL; if(cls==='A'){const Pl=vp*vp/(2*RL),Ps=2*VCC*VCC/RL;return Pl/Ps}
+    const iq=cls==='AB'?q*0.05*VCC/RL:0;const Pl=vp*vp/(2*RL),Ps=2*VCC*(2*vp/(Math.PI*RL)/2*1+iq);return Pl/(Ps||1e-9)};
+  function upd(){
+    ps.vp=+g('vp').value;ps.q=+g('q').value/100;const vp=ps.vp,q=ps.q;
+    g('vpo').innerHTML=K(nt(vp,3)+'\\,\\mathrm V');g('qo').innerHTML=K(nt(q*100,3)+'\\%');
+    const dz=ps.cls==='B'?0.7:ps.cls==='AB'?0.7*(1-q):0;
+    const iq=ps.cls==='AB'?q*0.05*VCC/RL:0;
+    const Pl=vp*vp/(2*RL);let Ps=ps.cls==='A'?2*VCC*VCC/RL:2*VCC*(vp/(Math.PI*RL)+iq);
+    const eta=Pl/Ps,Pd=Ps-Pl;
+    g('st').innerHTML=stat('Load power',K('P_L='+nt(Pl,3)+'\\,\\mathrm W'))+stat('Supply power',K('P_S='+nt(Ps,3)+'\\,\\mathrm W'))+stat('Efficiency',K('\\eta='+nt(eta*100,3)+'\\%'))+stat('Dissipated in transistors',K('P_D='+nt(Pd,3)+'\\,\\mathrm W'));rm(g('st'));
+    const msgs={A:'<b>Class A:</b> the supply power is constant, independent of $V_p$. The efficiency is at most $25\\%$ (ideal full swing).',B:`<b>Class B:</b> the efficiency grows as $\\dfrac\\pi4\\dfrac{V_p}{V_{CC}}$. The waveform shows a $\\pm0.7\\,\\mathrm V$ dead zone (crossover distortion).`,AB:`<b>Class AB:</b> as the bias increases the dead zone shrinks to ${nt(dz,2)}\\,\\mathrm V$, but $I_Q=${nt(iq*1e3,3)}\\,\\mathrm{mA}$ draws power even at idle.`};
+    g('msg').innerHTML=`<div class="note n">${msgs[ps.cls]}</div>`;rm(g('msg'));
+    const vi=t=>vp*Math.sin(t),vo=t=>{const v=vi(t);return Math.sign(v)*Math.max(0,Math.abs(v)-dz)*1};
+    lin(g('cw'),{x0:0,x1:4*Math.PI,y0:-VCC,y1:VCC,xl:'ωt (rad)',yl:'voltage (V)',curves:[{name:'input',color:'#8b93a7',dash:[5,4],fn:vi},{name:'output',color:'#22d3ee',fn:vo}]});
+    lin(g('ce'),{x0:0.01,x1:10,y0:0,y1:0.85,xl:'V_p (V)',yl:'efficiency η',mark:vp,curves:[{name:'class A',color:'#f59e0b',fn:v=>etaFn('A',v,q)},{name:'class B',color:'#22d3ee',fn:v=>etaFn('B',v,q)},{name:'class AB',color:'#34d399',fn:v=>etaFn('AB',v,q)}]});
+  }
+  el.querySelectorAll('input').forEach(i=>i.oninput=upd);upd();
+}
+
+/* ---------- Problems ---------- */
+const PGEN=[
+ {id:'p1',title:'Class A emitter follower',sub:'Current-source bias: PL, PS, efficiency, PD',make(){
+   const vcc=pick([10,12,15]),rl=pick([8,10,16,50]),k=pick([1,1.5,2]),iq=k*vcc/rl*1e3; // mA
+   const vp=Math.min(vcc-0.2,iq*1e-3*rl),pl=vp*vp/(2*rl),ps=2*vcc*iq*1e-3,eta=pl/ps;
+   return{fig:null,text:RAW`A class A emitter follower powered from $\pm${vcc}\,\mathrm V$ drives $R_L=${rl}\,\Omega$ and is biased by a current source ($I_Q=${nt(iq)}\,\mathrm{mA}$). The output swings as far as possible while keeping $V_{CE,sat}=0.2\,\mathrm V$ of headroom. Find the maximum output peak, the load power and the efficiency.`,
+    ans:[{l:'V_{p,max}',u:RAW`\mathrm V`,v:vp},{l:'P_L',u:RAW`\mathrm W`,v:pl},{l:'P_S',u:RAW`\mathrm W`,v:ps},{l:RAW`\eta`,u:RAW`\%`,v:eta*100},{l:'P_D',u:RAW`\mathrm W`,v:ps-pl}],
+    steps:[RAW`The positive peak is limited to $V_{CC}-V_{CE,sat}=${nt(vcc-0.2)}\,\mathrm V$ and the negative peak by the current source: $I_QR_L=${nt(iq*1e-3*rl)}\,\mathrm V$. The smaller one: $V_p=\mathbf{${nt(vp)}\,V}$.`,RAW`$P_L=\dfrac{V_p^2}{2R_L}=\mathbf{${nt(pl)}\,W}$.`,RAW`The supplies draw a constant current: $P_S=2V_{CC}I_Q=\mathbf{${nt(ps)}\,W}$.`,RAW`$\eta=P_L/P_S=\mathbf{${nt(eta*100)}\,\%}$ and $P_D=P_S-P_L=\mathbf{${nt(ps-pl)}\,W}$. If $I_Q$ is larger than necessary the efficiency drops.`]}}},
+ {id:'p2',title:'Class B push-pull',sub:'Efficiency, worst-case dissipation, Vp',make(){
+   const vcc=pick([10,12,15,18]),rl=pick([4,8,16]),fr=pick([0.5,0.7,0.9]),vp=+(vcc*fr).toFixed(2);
+   const pl=vp*vp/(2*rl),ps=2*vcc*vp/(Math.PI*rl),eta=pl/ps,vpw=2*vcc/Math.PI,pdmax=2*vcc*vcc/(Math.PI*Math.PI*rl);
+   return{fig:null,text:RAW`An ideal class B push-pull output stage with $\pm${vcc}\,\mathrm V$ supplies drives $R_L=${rl}\,\Omega$ with a sine of peak $V_p=${nt(vp)}\,\mathrm V$. Assume $V_{CE,sat}=0$ and neglect crossover distortion.`,
+    ans:[{l:'P_L',u:RAW`\mathrm W`,v:pl},{l:'P_S',u:RAW`\mathrm W`,v:ps},{l:RAW`\eta`,u:RAW`\%`,v:eta*100},{l:RAW`P_{D,\text{each transistor}}`,u:RAW`\mathrm W`,v:(ps-pl)/2},{l:RAW`V_p\ (\text{max}\ P_D)`,u:RAW`\mathrm V`,v:vpw},{l:RAW`P_{D,\text{total,max}}`,u:RAW`\mathrm W`,v:pdmax}],
+    steps:[RAW`$P_L=\dfrac{V_p^2}{2R_L}=\mathbf{${nt(pl)}\,W}$.`,RAW`Each transistor conducts half a period, with average current $V_p/(\pi R_L)$: $P_S=2V_{CC}\dfrac{V_p}{\pi R_L}=\mathbf{${nt(ps)}\,W}$.`,RAW`$\eta=\dfrac{\pi V_p}{4V_{CC}}=\mathbf{${nt(eta*100)}\,\%}$. Per transistor $P_D=\dfrac{P_S-P_L}{2}=\mathbf{${nt((ps-pl)/2)}\,W}$.`,RAW`$P_D(V_p)=\dfrac{2V_{CC}V_p}{\pi R_L}-\dfrac{V_p^2}{2R_L}$ has zero derivative at: $V_p=\dfrac{2V_{CC}}\pi=\mathbf{${nt(vpw)}\,V}$ and $P_{D,max}=\dfrac{2V_{CC}^2}{\pi^2R_L}=\mathbf{${nt(pdmax)}\,W}$. This is worse than at full power ($V_p=V_{CC}$).`]}}},
+ {id:'p3',title:'Class AB bias',sub:'IQ, VBB, rout, idle power',make(){
+   const vcc=pick([10,12,15]),iq=pick([1,2,5,10]),is_=pick([1e-14,2e-14]),rl=pick([8,16]);
+   const vbe=VT*Math.log(iq*1e-3/is_),vbb=2*vbe,gm=iq*1e-3/VT,rout=1/(2*gm),ps=2*vcc*iq*1e-3;
+   return{fig:null,text:RAW`In a class AB output stage the npn and pnp transistors (identical) have $I_S=${is_.toExponential(0).replace('e-',String.raw`\times10^{-`)+'}'}\,\mathrm A$ and $V_T=26\,\mathrm{mV}$. At idle each transistor must carry $I_Q=${iq}\,\mathrm{mA}$ and the supply is $\pm${vcc}\,\mathrm V$.`,
+    ans:[{l:'V_{BE}',u:RAW`\mathrm V`,v:vbe},{l:'V_{BB}',u:RAW`\mathrm V`,v:vbb},{l:'g_m\\ (\\text{each})',u:RAW`\mathrm{mS}`,v:iq/0.026},{l:RAW`r_{out}\approx\dfrac1{g_{m,n}+g_{m,p}}`,u:RAW`\Omega`,v:rout*1e3},{l:RAW`P_{S,\text{idle}}`,u:RAW`\mathrm{mW}`,v:ps*1e3}],
+    steps:[RAW`$V_{BE}=V_T\ln\dfrac{I_Q}{I_S}=0.026\ln\dfrac{${iq}\times10^{-3}}{${is_}}=\mathbf{${nt(vbe)}\,V}$.`,RAW`The voltage between the two bases is two $V_{BE}$: $V_{BB}=2V_{BE}=\mathbf{${nt(vbb)}\,V}$ (two diodes or a $V_{BE}$ multiplier).`,RAW`$g_m=\dfrac{I_Q}{V_T}=\mathbf{${nt(iq/0.026)}\,\mathrm{mS}}$. For small signals the two transistors act in parallel: $r_{out}=\dfrac{1}{2g_m}=\mathbf{${nt(rout*1e3)}\,\Omega}$ (much smaller than the load).`,RAW`Idle supply power: $P_S=2V_{CC}I_Q=\mathbf{${nt(ps*1e3)}\,\mathrm{mW}}$ (it was zero in class B, this is the price).`]}}},
+ {id:'p4',title:'Transformer-coupled class A',sub:'RL\', ICQ, PL,max, 50% efficiency',make(){
+   const vcc=pick([10,12,24]),rl=pick([4,8,16]),n=pick([2,3,4,5]);
+   const rlp=n*n*rl,icq=vcc/rlp*1e3,pl=vcc*vcc/(2*rlp),ps=vcc*icq*1e-3;
+   return{fig:null,text:RAW`In a class A amplifier an ideal transformer (turns ratio $n:1$, with $n$ times more turns on the primary) couples $R_L=${rl}\,\Omega$ to the collector, with $n=${n}$ and $V_{CC}=${vcc}\,\mathrm V$. The collector can swing $\pm V_{CC}$ around $V_{CC}$ and the transistor is lossless.`,
+    ans:[{l:RAW`R_L'`,u:RAW`\Omega`,v:rlp},{l:'I_{CQ}',u:RAW`\mathrm{mA}`,v:icq},{l:'P_{L,max}',u:RAW`\mathrm W`,v:pl},{l:'P_S',u:RAW`\mathrm W`,v:ps},{l:RAW`\eta`,u:RAW`\%`,v:pl/ps*100}],
+    steps:[RAW`Reflected load $R_L'=n^2R_L=${n*n}\cdot${rl}=\mathbf{${nt(rlp)}\,\Omega}$.`,RAW`Since the swing is $\pm V_{CC}$, $I_{CQ}=\dfrac{V_{CC}}{R_L'}=\mathbf{${nt(icq)}\,\mathrm{mA}}$.`,RAW`$P_{L,max}=\dfrac{V_{CC}^2}{2R_L'}=\mathbf{${nt(pl)}\,W}$, $P_S=V_{CC}I_{CQ}=\mathbf{${nt(ps)}\,W}$.`,RAW`$\eta=50\,\%$. Thanks to the transformer the DC current flows in the primary and not in the load resistor, so it is twice as good as a resistive load.`]}}},
+ {id:'p5',title:'Thermal calculation',sub:'Tj, allowed PD, heat sink',make(){
+   const ta=pick([25,40,50]),tj=pick([150,175]),pd=pick([5,10,20]),thjc=pick([1,1.5,2.5]),thcs=pick([0.3,0.5]),thsa=pick([1,2,3]);
+   const tot=thjc+thcs+thsa,tjv=ta+pd*tot,pdmax=(tj-ta)/tot,tcase=ta+pd*(thcs+thsa),tsink=ta+pd*thsa;
+   const need=(tj-ta)/pd-thjc-thcs;
+   return{fig:null,text:RAW`A power transistor has $\theta_{JC}=${thjc}\,{}^\circ\mathrm{C/W}$, insulating pad $\theta_{CS}=${thcs}\,{}^\circ\mathrm{C/W}$, heat sink $\theta_{SA}=${thsa}\,{}^\circ\mathrm{C/W}$. Ambient $T_A=${ta}\,{}^\circ\mathrm C$, $T_{J,max}=${tj}\,{}^\circ\mathrm C$ and $P_D=${pd}\,\mathrm W$.`,
+    ans:[{l:RAW`T_J`,u:RAW`{}^\circ\mathrm C`,v:tjv},{l:'T_{case}',u:RAW`{}^\circ\mathrm C`,v:tcase},{l:'T_{sink}',u:RAW`{}^\circ\mathrm C`,v:tsink},{l:'P_{D,max}',u:RAW`\mathrm W`,v:pdmax},{l:RAW`\theta_{SA,max}\ (\text{for this}\ P_D)`,u:RAW`{}^\circ\mathrm{C/W}`,v:need}],
+    steps:[RAW`$\theta_{total}=${thjc}+${thcs}+${thsa}=${nt(tot)}\,{}^\circ\mathrm{C/W}$ and $T_J=T_A+P_D\theta_{total}=\mathbf{${nt(tjv)}\,{}^\circ C}$.`,RAW`Case: $T_C=T_A+P_D(\theta_{CS}+\theta_{SA})=\mathbf{${nt(tcase)}\,{}^\circ C}$. Heat sink: $T_S=T_A+P_D\theta_{SA}=\mathbf{${nt(tsink)}\,{}^\circ C}$.`,RAW`Allowed power: $P_{D,max}=\dfrac{T_{J,max}-T_A}{\theta_{total}}=\mathbf{${nt(pdmax)}\,W}$.`,RAW`Required heat sink for the given $P_D$: $\theta_{SA}\le\dfrac{T_{J,max}-T_A}{P_D}-\theta_{JC}-\theta_{CS}=\mathbf{${nt(need)}\,{}^\circ C/W}$.`]}}}
+];
+const pq={g:0,cur:null};
+(window.POOLS=window.POOLS||[]).push({name:'Power Amplifiers',gens:PGEN});
+const m=MODULES.find(x=>x.id==='pa');m.ready=true;
+m.tabs=[['ozet','Summary',tabOzet],['sim','Class A/B/AB simulator',tabSim],['soru','Problems',makeQTab(PGEN,pq)]];
+})();
