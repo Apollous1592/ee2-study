@@ -133,6 +133,61 @@ Object.keys(X.TOPICS).forEach(t=>{if(/NaN|Infinity/.test(X.topicCurve(t)))fail('
 
 /* Topics pages: valid formulas, and every card there has a circuit unless it is a pure table */
 Object.entries(w.GUIDE).forEach(([k,f])=>f().flat().forEach(h=>{texts(h,'topic '+k);if(!/<svg/.test(h)&&!/<table/.test(h))fail('topic '+k+': card without a circuit')}));
+/* ---------- antennas: every answer against brute-force integration or a direct sum ---------- */
+{const M=w.ANTM,PI=Math.PI,D2=180/PI,eta=120*PI,c0=3e8,L10=x=>10*Math.log10(x),G=x=>10**(x/10),si=(q,i)=>q.ans[i].si,chk=(q,i,v,t,m)=>near(si(q,i),v,t,m);
+const simp=(f,a,b,n)=>{const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3};
+/* |E| r for a current on the z axis, lengths in wavelengths */
+const Er=(I,l,t)=>{const k=2*PI*Math.cos(t);return eta/2*Math.abs(Math.sin(t))*Math.hypot(simp(z=>I(z)*Math.cos(k*z),-l/2,l/2,200),simp(z=>I(z)*Math.sin(k*z),-l/2,l/2,200))};
+const all=g=>{const U=t=>g(t)**2/2/eta,P=2*PI*simp(t=>U(t)*Math.sin(t),0,PI,200);let m=0;for(let t=0;t<=PI+1e-9;t+=PI/360)m=Math.max(m,U(t));return{P,m,D:4*PI*m/P}};
+const loopE=(c,N,I)=>t=>{let r=0;const a=c/2/PI,n=720;for(let i=0;i<n;i++){const f=(i+.5)*2*PI/n;r+=Math.cos(f)*Math.sin(2*PI*a*Math.sin(t)*Math.cos(f))}return eta/2*N*I*a*r*2*PI/n};
+const AF=(w_,d,b,t)=>{let r=0,i=0,s=0;w_.forEach((a,n)=>{const p=n*(2*PI*d*Math.cos(t)+b/D2);r+=a*Math.cos(p);i+=a*Math.sin(p);s+=a});return Math.hypot(r,i)/s};
+const dirv=(w_,d,b)=>{const U=t=>AF(w_,d,b,t)**2;let m=0;for(let t=0;t<=PI+1e-9;t+=PI/3600)m=Math.max(m,U(t));return 2*m/simp(t=>U(t)*Math.sin(t),0,PI,2000)};
+const bw=(w_,d,b,t0)=>{const f=t=>AF(w_,d,b,t)/AF(w_,d,b,t0);let a=t0,c=t0;while(f(a)>Math.SQRT1_2)a-=1e-4;while(f(c)>Math.SQRT1_2)c+=1e-4;return(c-a)*D2},one=n=>Array(n).fill(1);
+const chain=(q,I,l,ix)=>{const {r,f,th}=q.par,g=t=>Er(I,l,t),x=all(g),lm=c0/(f*1e6);chk(q,ix.E,g(th/D2)/r,3e-3,q.id+' field');if(ix.U!=null)chk(q,ix.U,x.m,1.5e-3,q.id+' Umax');chk(q,ix.P,x.P,2e-3,q.id+' Prad');if(ix.D!=null)chk(q,ix.D,x.D,2e-3,q.id+' D0');chk(q,ix.R,2*x.P/q.par.I**2,2e-3,q.id+' Rr');if(ix.A!=null)chk(q,ix.A,lm*lm/4/PI*x.D,2e-3,q.id+' Aem')};
+const T1={
+ an1(q){chain(q,()=>q.par.I,q.par.l,{E:0,U:1,P:2,D:3,R:4,A:5})},
+ an2(q){chain(q,z=>q.par.I*Math.cos(2*PI*z),.5,{E:0,U:1,P:2,D:3,R:4,A:5})},
+ an3(q){const p=q.par,I=z=>p.I*(1-2*Math.abs(z)/p.l),x=all(t=>Er(I,p.l,t)),R=2*x.P/p.I**2;/* the book formula drops the phase along the wire */chk(q,0,Er(I,p.l,PI/2)/p.r,2e-3,'an3 E');chk(q,1,R,.01,'an3 Rr');chk(q,2,x.P,.01,'an3 P');near(q.ans[3].v/100,R/(R+p.RL),.01,'an3 e');chk(q,4,x.D*R/(R+p.RL),.012,'an3 G')},
+ an4(q){const {n,b,r}=q.par,U=t=>b*Math.cos(t)**n,P=2*PI*simp(t=>U(t)*Math.sin(t),0,PI/2,400),h=si(q,3)/2/D2;chk(q,0,P,1e-5,'an4 P');chk(q,1,4*PI*b/P,1e-5,'an4 D');chk(q,2,L10(4*PI*b/P),1e-5,'an4 dB');near(U(h),b/2,1e-9,'an4 HPBW');near((si(q,4)*r)**2/2/eta,b,1e-9,'an4 E')},
+ an5(q){const {c,N,I,r,f}=q.par,g=loopE(c,N,I),x=all(g);near(2*PI*si(q,0),c*c0/(f*1e6),1e-9,'an5 a');chk(q,1,g(PI/2)/r,.003,'an5 E');chk(q,2,2*x.P/I/I,.006,'an5 Rr');chk(q,3,x.P,.006,'an5 P');chk(q,4,x.D,.004,'an5 D')},
+ an6(q){const p=q.par,Z=cx(p.Rr+p.RL,p.X),i=cd(cx(2*Math.sqrt(2*p.Z0*p.Pv)),cx(Z.r+p.Z0,Z.i)),P=ab(i)**2/2*p.Rr;chk(q,3,P,1e-9,'an6 Prad from the circuit');chk(q,4,P/p.Pv*p.D,1e-9,'an6 G');const g=si(q,0);near(1-g*g,ab(i)**2/2*Z.r/p.Pv,1e-9,'an6 gamma');near(si(q,1),(1+g)/(1-g),1e-9,'an6 vswr')},
+ an7(q){const {I,l,r,th}=q.par,g=t=>Er(()=>I,l,t);chk(q,0,g(PI/2)/r,1e-5,'an7 E90');near(si(q,1),g(th/D2)/r,1e-3,'an7 E');if(g(si(q,2)/D2)>1e-3*g(PI/2))fail('an7 null');near(si(q,3),2*(90-si(q,2)),1e-9,'an7 FNBW')},
+ an8(q){const {f,Pt,r}=q.par,g=t=>Er(z=>Math.cos(2*PI*z),.5,t),P=2*PI*simp(t=>g(t)**2/2/eta*Math.sin(t),0,PI/2,200);chk(q,0,75/f,1e-9,'an8 h');chk(q,1,2*P,2e-3,'an8 Rr');chk(q,2,4*PI*g(PI/2)**2/2/eta/P,2e-3,'an8 D');chk(q,3,Math.sqrt(Pt/P),2e-3,'an8 I');chk(q,4,g(PI/2)*Math.sqrt(Pt/P)/r,2e-3,'an8 E')},
+ ar1(q){const {N,d}=q.par,u=one(N),f=t=>AF(u,d,0,t/D2);if(f(si(q,1))>1e-9)fail('ar1 null');for(let t=si(q,1)+.5;t<89.5;t+=.5)if(f(t)<.01)fail('ar1 an earlier null');chk(q,2,bw(u,d,0,PI/2),.022,'ar1 HPBW');/* true maximum of the lobe */let b=[0,0];for(let t=Math.acos(Math.min(1,2/N/d))*D2;t<si(q,1);t+=.01)if(f(t)>b[1])b=[t,f(t)];if(Math.abs(b[0]-si(q,3))>2.2)fail(`ar1 side lobe ${b[0]} vs ${si(q,3)}`);chk(q,4,dirv(u,d,0),.05,'ar1 D')},
+ ar2(q){const {N,d,t,b}=q.par,u=one(N);near(AF(u,d,b,t/D2),1,1e-9,'ar2 beam');const e=dm=>Math.min(...[0,PI].map(x=>Math.abs(Math.abs(2*PI*dm*(Math.cos(x)-Math.cos(t/D2)))-2*PI)));if(e(si(q,0))>1e-9)fail('ar2 dmax');chk(q,4,bw(u,d,b,t/D2),.012,'ar2 HPBW');near(si(q,3),(N-1)*si(q,2),1e-9,'ar2 last')},
+ ar3(q){const {N,d}=q.par,u=one(N);near(AF(u,d,si(q,0),0),1,1e-9,'ar3 beam');chk(q,1,dirv(u,d,-90),.01,'ar3 D');let t=0;while(AF(u,d,-90,t)>Math.SQRT1_2)t+=1e-4;chk(q,2,2*t*D2,.01,'ar3 HPBW');chk(q,4,dirv(u,d,si(q,3)),.02,'ar3 HW')},
+ ar4(q){const {d,b,th}=q.par,z=d/2,E=t=>{/* two real dipoles along y, far field in the y-z plane */const k=2*PI*z*Math.cos(t),p=b/D2;return Math.abs(Math.cos(t))*Math.hypot(Math.cos(-k)+Math.cos(k+p),Math.sin(-k)+Math.sin(k+p))/2};chk(q,3,E(th/D2),1e-9,'ar4 total');near(si(q,1)*si(q,2),si(q,3),1e-9,'ar4 product');const n=si(q,4);if(AF([1,1],d,b,n/D2)>1e-6)fail('ar4 null');for(let t=0;t<n-5;t+=.5)if(AF([1,1],d,b,t/D2)<1e-3)fail('ar4 earlier null')},
+ ar5(q){const N=q.par.N;let r=[1];for(let i=1;i<N;i++)r=[...r,0].map((v,j)=>v+(r[j-1]||0));chk(q,0,Math.max(...r),1e-9,'ar5 amax');chk(q,1,r.reduce((a,b)=>a+b),1e-9,'ar5 sum');chk(q,2,bw(r,.5,0,PI/2),.015,'ar5 HPBW');chk(q,3,dirv(r,.5,0),1e-4,'ar5 D')},
+ ar6(q){const {N,s}=q.par,w_=M.dolph(N,s),mx=w_[N/2]/w_[0];chk(q,2,mx,1e-6,'ar6 centre');let pk=0,b=si(q,3)/2;const f=t=>AF(w_,.5,0,t/D2);/* highest value after the first null */let t=90;while(f(t-.01)<f(t))t-=.01;for(;t>=0;t-=.01)pk=Math.max(pk,f(t));near(-20*Math.log10(pk),s,2e-3,'ar6 side lobes');near(f(90-b),Math.SQRT1_2,1e-6,'ar6 HPBW');chk(q,4,dirv(w_,.5,0),1e-4,'ar6 D')},
+ ar7(q){const {N,M:K_,t,p}=q.par,sum=(n,b,u)=>AF(one(n),.5,b,Math.acos(u));near(sum(N,si(q,0),Math.sin(t/D2)*Math.cos(p/D2))*sum(K_,si(q,1),Math.sin(t/D2)*Math.sin(p/D2)),1,1e-9,'ar7 beam');if(!T1.once){T1.once=1;const U=(a,f)=>{const x=Math.sin(a)*Math.cos(f),y=Math.sin(a)*Math.sin(f);return(AF(one(10),.5,-180*Math.sin(t/D2)*Math.cos(p/D2),Math.acos(x))*AF(one(10),.5,-180*Math.sin(t/D2)*Math.sin(p/D2),Math.acos(y)))**2};let P=0;for(let i=0;i<180;i++)for(let j=0;j<180;j++){const a=(i+.5)*PI/360;P+=U(a,(j+.5)*PI/90)*Math.sin(a)*PI/360*PI/90}near(L10(4*PI/P),L10(PI*Math.cos(t/D2)*100),.03,'ar7 D0 formula')}},
+ ar8(q){const {N,d,g}=q.par,u=one(N);if(L10(2*N*d)<g-1e-9||L10(2*(N-1)*d)>=g)fail('ar8 N');chk(q,1,L10(dirv(u,d,0)),.01,'ar8 D');chk(q,3,bw(u,d,0,PI/2),.015,'ar8 HPBW');if(AF(u,d,0,(90-si(q,4)/2)/D2)>1e-9)fail('ar8 FNBW')},
+ fr1(q){const p=q.par,l=.3/p.f,W=p.Pt*(1-p.g1**2)*G(p.gt)/4/PI/p.r**2;chk(q,3,W*l*l/4/PI*G(p.gr)*(1-p.g2**2)*p.pf,1e-9,'fr1 Pr');near(10**(si(q,4)/10)*1e-3,si(q,3),1e-9,'fr1 dBm')},
+ fr2(q){const p=q.par,l=.3/p.f,P=r=>G(p.p+p.gt+p.gr-p.L)*(l/4/PI/r)**2;near(G(si(q,1)),P(p.r),1e-9,'fr2 Pr');near(P(si(q,3)),G(p.Sn),1e-9,'fr2 range');near(si(q,2),si(q,1)-p.Sn,1e-9,'fr2 margin')},
+ fr3(q){const p=q.par,l=.3/p.f;chk(q,4,p.Pt*G(p.g)**2*l*l*p.s/((4*PI)**3*p.r**4),1e-9,'fr3 Pr')},
+ fr4(q){const p=q.par,l=.3/p.f,P=(pt,s,r)=>pt*G(p.g)**2*l*l*s/((4*PI)**3*r**4),S=G(p.Sm)*1e-3;chk(q,0,S,1e-9,'fr4 S');near(P(p.Pt,p.s,si(q,1)),S,1e-9,'fr4 R');near(P(p.Pt*p.k,p.s,si(q,2)),S,1e-9,'fr4 kP');near(P(p.Pt,p.s2,si(q,3)),S,1e-9,'fr4 stealth')},
+ fr5(q){const p=q.par,l=.3/p.f;chk(q,2,p.Pt*p.s*G(p.g1+p.g2)/4/PI*(l/4/PI/p.r1/p.r2)**2,1e-9,'fr5 Pr')},
+ fr6(q){const {I,f,r,N}=q.par,g=t=>Er(z=>I*Math.cos(2*PI*z),.5,t),x=all(g),l=c0/f/1e6;chk(q,0,g(PI/2)/r,1e-3,'fr6 E');chk(q,1,x.P,2e-3,'fr6 P');chk(q,2,x.m,2e-3,'fr6 U');chk(q,4,x.m/r/r*l*l/4/PI*N,2e-3,'fr6 Pr')},
+ fr7(q){const p=q.par,l=.3/p.f,A=p.e*PI*p.D**2/4;chk(q,3,p.Pt*A*A/l/l/p.r**2,1e-9,'fr7 Pr');chk(q,1,L10(4*PI*A/l/l),1e-9,'fr7 G')}
+};
+const N=+process.argv[2]||200,n=Math.min(N,40);let cnt=0;
+w.ANTPOOLS.forEach(p=>p.gens.forEach(g=>{if(!T1[g.id])fail(g.id+': no independent check');texts(g.title+' '+g.sub,g.id);
+  for(let i=0;i<n;i++){const q=g.make();q.id=g.id;cnt++;if(!/<svg/.test(q.fig))fail(g.id+': no figure');[q.text,q.fig,...q.steps,...q.ans.map(a=>`$${a.l}\\,${a.u}$`)].forEach(s=>texts(s,g.id));q.ans.forEach(a=>{if(!isFinite(a.v)||Math.abs(a.v)>=1e5&&a.u)fail(`${g.id}: ${a.l}=${a.v}`)});try{T1[g.id](q)}catch(e){fail(g.id+': '+e.message)}}}));
+{const h={innerHTML:'',querySelectorAll:()=>[],querySelector:()=>null};for(const k in w.ANTF)if(!['cosn','array','wire'].includes(k))texts(w.ANTF[k]({}),'figure '+k)}
+const P=w.ANTEXAM.pools();for(const m of [3,5,8,10,12]){const qs=w.ANTEXAM.paper(P,m);if(qs.length!==m)fail('antenna exam size '+m);if(new Set(qs.map(q=>q.mod)).size!==3)fail('antenna exam misses a topic')}
+/* wire solver against textbook values and energy balance */
+const run1=(t,o)=>{const s=M.solveAnt(t,o),p=M.pattern((a,b)=>M.intensity(s.seg,a,b),{half:s.half,nt:40,np:36});near(p.P,s.Z[0]/2,.012,t+' power balance');return{Z:s.Z,D:L10(p.D),s,p}},band=(v,a,b,m)=>{if(!(v>=a&&v<=b))fail(`${m}: ${v} not in ${a}..${b}`)};
+let a=run1('dipole',{L:.5,a:1e-5});band(a.Z[0],73,82,'thin dipole R');band(a.Z[1],40,47,'thin dipole X');near(a.D,2.15,.02,'thin dipole D');
+a=run1('dipole',{L:.02,a:1e-5});near(a.D,1.76,.01,'short dipole D');near(a.Z[0],20*PI*PI*4e-4,.08,'short dipole R');
+const m1=run1('monopole',{h:.25,a:.001}),d1=run1('dipole',{L:.5,a:.001});near(m1.Z[0]*2,d1.Z[0],1e-9,'monopole R');near(m1.D-d1.D,3.01,.01,'monopole D');
+a=run1('yagi',{L:.46,Lr:.482,sr:.2,nd:1,Ld:.442,sd:.2,a:.00425});near(a.D,9.25,.05,'3-element Yagi against the NBS table');
+a=run1('folded',{L:.47,s:.02,a:.001});near(a.Z[0],4*run1('dipole',{L:.47,a:.001}).Z[0],.2,'folded dipole R');
+a=run1('loop',{C:.05,a:1e-4});near(a.Z[0],20*PI*PI*.05**4,.03,'small loop R');band(run1('loop',{C:1,a:.001}).Z[0],95,140,'one-wavelength loop R');
+band(run1('helix',{C:1,S:.23,N:8,a:.005}).D,9.5,14,'helix D');
+/* near field against the far-field formula, and the chain page against the integrals above */
+{const s=d1.s,e=M.near(s.seg,300,0,0),E=Math.hypot(e.E[2],e.E[5]);near(300*300*E*E/2/eta,M.intensity(s.seg,PI/2,0),1e-3,'near field far away')}
+{const x=w.ANTV.chain('sin',.5,1,300,100),y=all(t=>Er(z=>Math.cos(2*PI*z),.5,t));near(x.P,y.P,1e-3,'chain P');near(x.D,y.D,1e-3,'chain D');near(x.hp,78,.01,'chain HPBW')}
+[[12,60,20],[8,90,25],[15,90,13],[10,45,30]].forEach(([h,t,s])=>{const r=w.ANTV.designArray(h,t,s);if(!r||r.c.hpbw>h||r.c.sll>-s+.05)fail('array design '+[h,t,s]);{const v=M.taper(r.tp,r.N,s);let pk=0;const f=x=>AF(v,r.d,-360*r.d*Math.cos(t/D2),x/D2);near(f(t),1,1e-9,'design beam');for(let x=0;x<=180;x+=.05)if(Math.abs(x-t)>r.c.hpbw*1.6)pk=Math.max(pk,f(x));if(20*Math.log10(pk)>-s+.1)fail('array design side lobes '+[h,t,s])}});
+console.log(`antennas: ${Object.keys(T1).length-1} problem types, ${cnt} problems checked, wire solver ok`)}
 /* Bode plotter against complex arithmetic */
 [[100,[1e5],[1e3,1e6]],[100,[-1e5],[1e3,1e6]],[.01,[0],[1e2,1e5]],[-5,[],[0,1e4]]].forEach(([k,z,p])=>[10,3e3,2e5,4e7].forEach(f=>{const t=v=>v===0?cx(0,f):cx(1,f/v);let h=cx(k);z.forEach(v=>h=cm(h,t(v)));p.forEach(v=>h=cd(h,t(v)));const [m,a]=w.bodeEval(k,z,p,f);near(m,20*Math.log10(ab(h)),1e-9,'Bode gain');if(Math.abs(((a-deg(h))%360+540)%360-180)>1e-6)fail('Bode phase')}));
 X.CIRCUITS.forEach(c=>{texts(c.why,c.id);texts(c.name,c.id);texts(c.draw(),c.id)});

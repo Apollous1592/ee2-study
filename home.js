@@ -15,6 +15,15 @@ function stats(p){
   const types=p.gens.map(g=>{const [a,b]=s[g.id]||[0,0];n+=a;ok+=b;if(b)solved++;return{g,a,b}});
   return{p,n,ok,solved,types,need:WEEK[p.name]*(1-(ok+1)/(n+4))*(1-.5*solved/p.gens.length)};
 }
+/* the antenna course has its own problems and exam, so it stays out of the "Next" suggestion */
+function antCard(){
+  const s=store.get(),g=ANTPOOLS.flatMap(p=>p.gens),T=g.map(x=>[x,...(s[x.id]||[0,0])]),n=T.filter(t=>t[2]).length,lobe=c=>Array.from({length:101},(_,i)=>{const u=(i/50-1)*c,v=Math.abs(u)<1e-9?1:Math.abs(Math.sin(8*u)/(8*Math.sin(u)));return`${i?'L':'M'}${i*4} ${(56-50*v).toFixed(1)}`}).join('');
+  return`<article class="topic" style="--t:#F472B6"><svg class="tcurve" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="${lobe(1.4)}"/></svg>
+     <h2>Antennas</h2>
+     <div class="types" role="img" aria-label="${n} of ${g.length} problem types solved">${T.map(([x,a,b])=>`<i class="${b?'ok':a?'try':''}" title="${x.title}: ${b}/${a}"></i>`).join('')}</div>
+     <p>${n} of ${g.length} problem types solved</p>
+     <div class="row"><button class="btn sec" data-an="des">Designer</button><button class="btn sec" data-an="soru">Problems</button><button class="btn sec" data-an="exam">Exam</button></div></article>`;
+}
 function tabHome(el){
   const S=pools().map(stats),top=[...S].sort((a,b)=>b.need-a.need)[0];
   const next=[...top.types].sort((x,y)=>(x.b+1)/(x.a+2)-(y.b+1)/(y.a+2)||x.a-y.a)[0],due=cardBox.due().length;
@@ -27,12 +36,13 @@ function tabHome(el){
      <h2>${x.p.name}</h2>
      <div class="types" role="img" aria-label="${x.solved} of ${x.types.length} problem types solved">${x.types.map(y=>`<i class="${y.b?'ok':y.a?'try':''}" title="${y.g.title}: ${y.b}/${y.a}"></i>`).join('')}</div>
      <p>${x.solved} of ${x.types.length} problem types solved${x.n?`, ${Math.round(x.ok/x.n*100)}% right`:''}</p>
-     <div class="row"><button class="btn sec" data-p="${i}">Problems</button>${t?`<button class="btn sec" data-c="${k}">Cards<span class="cnt">${cardBox.due(k).length}</span></button>`:''}</div></article>`}).join('')}</div>
+     <div class="row"><button class="btn sec" data-p="${i}">Problems</button>${t?`<button class="btn sec" data-c="${k}">Cards<span class="cnt">${cardBox.due(k).length}</span></button>`:''}</div></article>`}).join('')}${antCard()}</div>
    <p class="score">A type counts as solved after one fully correct answer. Scores stay in this browser only.</p>`;
   $('#nx',el).onclick=()=>openGen(top.p,next.g);
   $('#cd',el).onclick=()=>{startCards('');go('cards')};
   $('#tp',el).onclick=()=>go('fb','topo');
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(MOD[S[+b.dataset.p].p.name],'soru'));
+  el.querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>go('an',b.dataset.an));
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{startCards(b.dataset.c);go('cards')});
 }
 MODULES.unshift({id:'home',title:'Overview',ready:true,tabs:[['home','Overview',tabHome]]});

@@ -1,18 +1,11 @@
-/* ============ TIMED FINAL EXAM ============ */
-(function(){
-const HKEY='ee3012_exam_history';
+/* ============ TIMED EXAMS: one engine, one instance per course ============
+   C = {hist,run: storage keys, pools(), weights, mix, n, mins, title, lead} */
+function makeExam(C){
+const HKEY=C.hist;
 const hist={get(){try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return[]}},add(r){try{const h=hist.get();h.unshift(r);localStorage.setItem(HKEY,JSON.stringify(h.slice(0,10)))}catch(e){}},
   fix(id,score){try{const h=hist.get(),r=h.find(x=>x.id===id);if(r){r.score=score;localStorage.setItem(HKEY,JSON.stringify(h))}}catch(e){}}};
-const SKEY='ee3012_exam_running';
-/* lecture weeks per topic (syllabus); the circuit problems count like one extra week */
-const WEEKS={'Feedback':5,'Frequency Response':3,'Oscillators':2,'Differential Amplifier':1,'Power Amplifiers':1,'Circuit Problems':1};
-const ex={phase:'setup',mix:'syllabus',n:8,mins:60,sel:null,qs:[],idx:0,end:0,timer:null,res:null};
-/* the exam only uses problems with a real circuit: these four are pure transfer functions, g1 and g10 have a block diagram */
-const NOEXAM=['g5','g9','f5','f11','g1','g10'];
-function pools(){
-  const p=[];if(typeof GEN!=='undefined')p.push({name:'Feedback',gens:GEN});
-  return p.concat(window.POOLS||[]).map(x=>({name:x.name,gens:x.gens.filter(g=>!NOEXAM.includes(g.id))}));
-}
+const SKEY=C.run,WEEKS=C.weights,pools=C.pools;
+const ex={phase:'setup',mix:C.mix,n:C.n,mins:C.mins,sel:null,qs:[],idx:0,end:0,timer:null,res:null};
 /* one paper; at least half of it asks for a small-signal drawing whenever the chosen topics allow it */
 function paper(on,n){
   let best=null,most=-1;
@@ -25,7 +18,6 @@ function paper(on,n){
   }
   return best;
 }
-window.EXAM={pools,paper,ex};
 /* the running paper survives a reload or a closed tab */
 const keep={save(){try{localStorage.setItem(SKEY,JSON.stringify({qs:ex.qs,idx:ex.idx,start:ex.start,end:ex.end}))}catch(e){}},
   drop(){try{localStorage.removeItem(SKEY)}catch(e){}},
@@ -50,12 +42,12 @@ function tabExam(el){
 function setup(el){
   const P=pools();if(!ex.sel)ex.sel=P.map(()=>true);
   const H=hist.get();
-  el.innerHTML=`<div class="card"><div class="eyebrow">Timed exam</div><h1>Final exam <em>simulation.</em></h1>
-   <p class="lead">Random problems from the modules you select, one countdown for the whole paper. Nothing is checked until you finish, just like the real exam. Every problem has a circuit, and most ask you to draw the small-signal model first, so keep paper ready.</p>
+  el.innerHTML=`<div class="card"><div class="eyebrow">Timed exam</div><h1>${C.title}</h1>
+   <p class="lead">${C.lead}</p>
    <h3>Number of problems</h3><div class="chips" id="cn" style="grid-template-columns:repeat(4,minmax(0,120px))">${[5,8,10,12].map(n=>`<button data-v="${n}" class="${n===ex.n?'on':''}"><b>${n}</b></button>`).join('')}</div>
    <h3 style="margin-top:18px">Time limit</h3><div class="chips" id="cm" style="grid-template-columns:repeat(4,minmax(0,120px))">${[30,45,60,90].map(n=>`<button data-v="${n}" class="${n===ex.mins?'on':''}"><b>${n} min</b></button>`).join('')}</div>
    <h3 style="margin-top:18px">Topics</h3><div class="chips" id="cs">${P.map((p,i)=>`<button data-i="${i}" class="${ex.sel[i]?'on':''}"><b>${p.name}</b><span>${p.gens.length} problem types</span></button>`).join('')}</div>
-   <h3 style="margin-top:18px">Mix</h3><div class="chips" id="cw" style="grid-template-columns:repeat(2,minmax(0,260px))"><button data-v="syllabus" class="${ex.mix==='syllabus'?'on':''}"><b>Syllabus weight</b><span>By lecture weeks: feedback gets the most problems</span></button><button data-v="equal" class="${ex.mix==='equal'?'on':''}"><b>Equal</b><span>Same number from every topic</span></button></div>
+   ${Object.keys(WEEKS).length?`<h3 style="margin-top:18px">Mix</h3><div class="chips" id="cw" style="grid-template-columns:repeat(2,minmax(0,260px))"><button data-v="syllabus" class="${ex.mix==='syllabus'?'on':''}"><b>Syllabus weight</b><span>By lecture weeks: feedback gets the most problems</span></button><button data-v="equal" class="${ex.mix==='equal'?'on':''}"><b>Equal</b><span>Same number from every topic</span></button></div>`:''}
    <div class="row" style="margin-top:20px"><button class="btn" id="go">Start exam</button></div>
    ${H.length?`<h3 style="margin-top:26px">Previous attempts</h3><table><tr><th>Date</th><th>Problems</th><th>Time used</th><th>Score</th></tr>${H.map(h=>`<tr><td>${h.date}</td><td>${h.n}</td><td>${h.used}</td><td><b>${h.score}%</b></td></tr>`).join('')}</table>`:''}</div>`;
   rm(el);
@@ -140,6 +132,19 @@ function results(el){
   $('#again',el).onclick=()=>{ex.phase='setup';tabExam(el)};
 }
 
-const m=MODULES.find(x=>x.id==='ex');m.ready=true;m.tabs=[['exam','Exam',tabExam]];
 keep.load();
+return{tab:tabExam,pools,paper,ex};
+}
+(function(){
+/* the exam only uses problems with a real circuit: these four are pure transfer functions, g1 and g10 have a block diagram */
+const NOEXAM=['g5','g9','f5','f11','g1','g10'];
+function pools(){
+  const p=[];if(typeof GEN!=='undefined')p.push({name:'Feedback',gens:GEN});
+  return p.concat(window.POOLS||[]).map(x=>({name:x.name,gens:x.gens.filter(g=>!NOEXAM.includes(g.id))}));
+}
+/* lecture weeks per topic (syllabus); the circuit problems count like one extra week */
+const E=makeExam({hist:'ee3012_exam_history',run:'ee3012_exam_running',pools,mix:'syllabus',n:8,mins:60,weights:{'Feedback':5,'Frequency Response':3,'Oscillators':2,'Differential Amplifier':1,'Power Amplifiers':1,'Circuit Problems':1},
+  title:'Final exam <em>simulation.</em>',lead:'Random problems from the modules you select, one countdown for the whole paper. Nothing is checked until you finish, just like the real exam. Every problem has a circuit, and most ask you to draw the small-signal model first, so keep paper ready.'});
+window.EXAM=E;
+const m=MODULES.find(x=>x.id==='ex');m.ready=true;m.tabs=[['exam','Exam',E.tab]];
 })();

@@ -5,6 +5,7 @@
 !*.js
 !theme.css
 !cards.css
+!anten.css
 !baslat.bat
 !vendor/
 !vendor/**
