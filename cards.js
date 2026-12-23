@@ -62,7 +62,8 @@ const D=[
  ['pa',RAW`Class AB: why the bias $V_{BB}$?`,RAW`$$V_{BB}=2V_{BE}=2V_T\ln\frac{I_Q}{I_S}$$`,RAW`It removes the $\pm0.7\,\mathrm V$ dead zone (crossover distortion). Small-signal $r_{out}\approx\dfrac{1}{g_{m,n}+g_{m,p}}$.`,'The diodes must touch the heat sink, otherwise thermal runaway.'],
  ['pa','Junction temperature?',RAW`$$T_J=T_A+P_D(\theta_{JC}+\theta_{CS}+\theta_{SA})$$`,RAW`Ohm's law with heat: $P_D$ is the current, $\Delta T$ the voltage.`,'$P_D$ is the loss in the transistor, not the load power.'],
  ['pa','Class C: where and why?','Conduction below $180^\\circ$, tuned load',RAW`The LC tank restores the sine. $\eta\to100\%$ as the angle goes to 0.`,'Useless for audio: it works at one frequency only.'],
- ['pa','Class D: what limits the efficiency?',RAW`$$\eta\approx\frac{R_L}{R_L+R_{on}}$$`,RAW`Plus switching loss $CV^2f_{sw}$. An LC low-pass recovers the signal.`,'The transistors are switches, so the ideal limit is 100%.']
+ ['pa','Class D: what limits the efficiency?',RAW`$$\eta\approx\frac{R_L}{R_L+R_{on}}$$`,RAW`Plus switching loss $CV^2f_{sw}$. An LC low-pass recovers the signal.`,'The transistors are switches, so the ideal limit is 100%.'],
+ ['os','Tuned oscillator (transformer feedback)?',RAW`$$f_0=\frac1{2\pi\sqrt{LC}},\quad g_mR\,\frac ML\ge1$$`,'LC tank at the drain, a second coil feeds the gate.','The winding sense must invert. With one coil reversed it never starts.',()=>FIG.tuned()]
 ];
 const n={};
 const CARDS=window.CARDS=D.map(([t,q,a,note,trap,fig])=>{n[t]=(n[t]||0)+1;return{id:t+n[t],no:t.toUpperCase()+' '+String(n[t]).padStart(2,'0'),t,q,a,note,trap,fig}});

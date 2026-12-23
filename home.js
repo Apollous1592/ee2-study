@@ -37,6 +37,7 @@ function tabHome(el){
 }
 MODULES.unshift({id:'home',title:'Overview',ready:true,tabs:[['home','Overview',tabHome]]});
 
+guideCards();
 /* short names, so the whole menu fits on a laptop screen */
 const SHORT={fr:'Frequency',df:'Differential',pa:'Power',bk:'Circuits',ex:'Exam'};
 MODULES.forEach(m=>{if(SHORT[m.id])m.title=SHORT[m.id]});

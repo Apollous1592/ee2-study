@@ -89,3 +89,7 @@
  .mini p{font-size:9.5pt;line-height:1.4;margin:0 0 1.5mm}.mini header b{color:#000}
  .trap{padding:0}
 }
+
+/* Topics pages: compact tables */
+.gt{margin:12px 0;font-size:14px}
+.gt th,.gt td{padding:9px 8px;text-align:left}

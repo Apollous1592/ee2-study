@@ -150,6 +150,43 @@ const OGEN=[
     steps:[RAW`The positive-feedback divider sets the thresholds: $\beta=\dfrac{R_1}{R_1+R_2}=\dfrac{${R1}}{${R1+R2}}=\mathbf{${nt(b)}}$ and $V_T=\pm\beta V_{sat}=\mathbf{\pm${nt(b*Vs)}\,V}$.`,
      RAW`The capacitor charges between $-\beta V_{sat}$ and $+\beta V_{sat}$ along an exponential aimed at $V_{sat}$. The half period is $t=RC\ln\dfrac{1+\beta}{1-\beta}$, so $T=2RC\ln\dfrac{1+\beta}{1-\beta}=\mathbf{${nt(T*1e3)}\,\mathrm{ms}}$.`,RAW`$f=1/T=\mathbf{${nt(1/T)}\,\mathrm{Hz}}$.`]}}}
 ];
+/* ---- LC oscillators: exact start-up from the characteristic equation in x = s/w0 ---- */
+const lcs={t:'tuned',L:1,C:2,k:.2,R:5,gm:4};
+const LCT={
+ tuned:{n:'Tuned',d:'transformer feedback',fig:()=>FIG.tuned(),kl:'$M/L$',cond:'g_mR\\ge\\dfrac LM',need:k=>1/k,why:'One coil with $C$ at the drain, a second coil feeds the gate. The winding sense gives the missing $180^\\circ$.'},
+ colpitts:{n:'Colpitts',d:'two capacitors',fig:()=>CIRC.lcOsc('colpitts'),kl:'$C_2/C_1$',cond:'g_mR\\ge\\dfrac{C_1}{C_2}',need:k=>1/k,why:'The capacitive divider does the job of the second coil. $C$ is the series value of $C_1$ and $C_2$.'},
+ hartley:{n:'Hartley',d:'two coils',fig:()=>CIRC.lcOsc('hartley'),kl:'$L_1/L_2$',cond:'g_mR\\ge\\dfrac{L_2}{L_1}',need:k=>1/k,why:'The inductive divider does the job. $L$ is the sum $L_1+L_2$.'},
+ cross:{n:'Cross-coupled',d:'two transistors',fig:()=>FIG.cross(),kl:'',cond:'g_mR_P\\ge2',need:()=>2,why:'Each transistor drives the other one. The pair looks like $-2/g_m$ across the tank.'}};
+/* z = w0 L, g = gm, G = 1/R; returns [a,b,c,d] of a x^3 + b x^2 + c x + d */
+const lcChar=window.lcChar=(t,k,z,g,G)=>{
+  if(t==='tuned'||t==='cross')return[0,1,z*(G-(t==='tuned'?g*k:g/2)),1];
+  if(t==='colpitts'){const c1=(1+k)/k,c2=1+k;return[c1*c2/z,c1*z*G/z,(c1+c2)/z,g+G]}
+  const l1=k/(1+k),l2=1/(1+k);return[l1*(G+g),l1/l2/z+1/z,G,1/(l2*z)]};
+function lcRoots(q){if(!q[0]){const D=q[2]*q[2]-4*q[1]*q[3];return D<0?{s:-q[2]/2/q[1],w:Math.sqrt(-D)/2/q[1]}:{s:(-q[2]+Math.sqrt(D))/2/q[1],w:0}}
+  const r=roots(q).filter(r=>Math.abs(r[1])>1e-6);return r.length?{s:r[0][0],w:Math.abs(r[0][1])}:{s:Math.max(...roots(q).map(r=>r[0])),w:0}}
+function tabLC(el){
+  const T=LCT[lcs.t];
+  el.innerHTML=`<div class="card"><div class="eyebrow">LC oscillators</div><h2>Tuned, Colpitts, Hartley and cross-coupled</h2>
+   <div class="chips" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${Object.entries(LCT).map(([k,v])=>`<button data-k="${k}" class="${k===lcs.t?'on':''}"><b>${v.n}</b><span>${v.d}</span></button>`).join('')}</div>
+   <div class="grid2"><div>${T.fig()}<p>${T.why}</p><div class="formula">$f_0=\\dfrac1{2\\pi\\sqrt{LC}},\\qquad ${T.cond}$</div></div>
+   <div>${sl('lL','Tank $L$',-1,2,.02,lcs.L)}${sl('lC','Tank $C$',1,3,.02,lcs.C)}${T.kl?sl('lk',T.kl,.05,1,.01,lcs.k):''}${sl('lR',lcs.t==='cross'?'Loss $R_P$':'Loss $R$',.5,20,.1,lcs.R)}${sl('lg','$g_m$',.1,20,.1,lcs.gm)}
+   <div class="stats" id="st"></div><div id="msg"></div></div></div>
+   <h3 style="margin-top:22px">Start-up (saturation limit $\\pm V_{sat}$)</h3><canvas class="plot" id="ct" style="height:260px"></canvas></div>`;
+  rm(el);const g=id=>$('#'+id,el);
+  el.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{lcs.t=b.dataset.k;tabLC(el)});
+  function upd(){
+    lcs.L=+g('lL').value;lcs.C=+g('lC').value;lcs.R=+g('lR').value;lcs.gm=+g('lg').value;if(T.kl)lcs.k=+g('lk').value;
+    const L=10**lcs.L*1e-6,C=10**lcs.C*1e-12,w0=1/Math.sqrt(L*C),f0=w0/2/Math.PI,R=lcs.R*1e3,gm=lcs.gm*1e-3,lg=gm*R/T.need(lcs.k),r=lcRoots(lcChar(lcs.t,lcs.k,w0*L,gm,1/R));
+    g('lLo').innerHTML=K(nt(L*1e6,3)+'\\,\\mu\\mathrm H');g('lCo').innerHTML=K(nt(C*1e12,3)+'\\,\\mathrm{pF}');g('lRo').innerHTML=K(nt(lcs.R,3)+'\\,\\mathrm{k}\\Omega');g('lgo').innerHTML=K(nt(lcs.gm,3)+'\\,\\mathrm{mS}');if(T.kl)g('lko').innerHTML=K(nt(lcs.k,2));
+    g('st').innerHTML=stat('Frequency',K('f_0='+nt(f0/1e6,4)+'\\,\\mathrm{MHz}'))+stat('Smallest $g_m$',K(nt(T.need(lcs.k)/R*1e3,3)+'\\,\\mathrm{mS}'))+stat('Loop gain at $f_0$',K(nt(lg,3)))+stat('Tank $Q$',K(nt(R/(w0*L),3)));rm(g('st'));
+    const at=Math.abs(lg-1)<.004;
+    g('msg').innerHTML=`<div class="note ${at?'b':lg>1?'g':'r'}">${at?'<b>Exactly at the limit.</b> The amplitude stays constant.':lg>1?(r.w?'<b>It starts.</b> The amplitude grows until the transistor saturates.':'<b>Far too much gain.</b> It grows without ringing first: the result is no longer a clean sine.'):'<b>It dies out.</b> The transistor returns less than the tank loses.'}</div>`;
+    const n=r.s>1e-9?Math.min(60,Math.max(12,Math.log(25)/r.s/2/Math.PI*1.35)):r.s<-1e-9?Math.min(40,Math.max(12,3.2/-r.s/2/Math.PI)):40,a0=r.s>0?.04:.9,env=t=>a0*Math.exp(r.s*w0*t);
+    timePlot(g('ct'),t=>env(t)*Math.cos(r.w*w0*t),env,n/f0,13);
+  }
+  el.querySelectorAll('input[type=range]').forEach(i=>i.oninput=upd);upd();
+}
+
 let oq={g:0,cur:null};
 const tabSoruOsc=makeQTab(OGEN,oq);
 
@@ -165,5 +202,5 @@ const tabFalOsc=makeFalTab(OFAL,{i:0});
 
 (window.POOLS=window.POOLS||[]).push({name:'Oscillators',gens:OGEN});
 const m=MODULES.find(x=>x.id==='os');m.ready=true;
-m.tabs=[['ozet','Summary',tabOzetOsc],['sim','Barkhausen simulator',tabSimOsc],['soru','Visual problems',tabSoruOsc],['fal','Falstad',tabFalOsc]];
+m.tabs=[['ozet','Summary',tabOzetOsc],['sim','Barkhausen simulator',tabSimOsc],['lc','LC oscillators',tabLC],['soru','Visual problems',tabSoruOsc],['fal','Falstad',tabFalOsc]];
 })();

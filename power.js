@@ -31,7 +31,7 @@ const PACN={
  D:'The comparator turns $v_i$ into pulses. When $v_i>v_{tri}$ its output is low, $M_P$ is on and the node is at $+V_{CC}$.'
 };
 const pac=k=>PAC[k]()+`<p>${PACN[k]}</p>`;
-window.PAC=pac;
+window.PAC=pac;window.PACD=PAC;
 
 function tabOzet(el){
   el.innerHTML=RAW`
@@ -161,8 +161,8 @@ const PGEN=[
    const vcc=pick([10,12,15]),iq=pick([1,2,5,10]),is_=pick([1e-14,2e-14]),rl=pick([8,16]);
    const vbe=VT*Math.log(iq*1e-3/is_),vbb=2*vbe,gm=iq*1e-3/VT,rout=1/(2*gm),ps=2*vcc*iq*1e-3;
    return{fig:null,text:RAW`In a class AB output stage the npn and pnp transistors (identical) have $I_S=${is_.toExponential(0).replace('e-',String.raw`\times10^{-`)+'}'}\,\mathrm A$ and $V_T=26\,\mathrm{mV}$. At idle each transistor must carry $I_Q=${iq}\,\mathrm{mA}$ and the supply is $\pm${vcc}\,\mathrm V$.`,
-    ans:[{l:'V_{BE}',u:RAW`\mathrm V`,v:vbe},{l:'V_{BB}',u:RAW`\mathrm V`,v:vbb},{l:'g_m\\ (\\text{each})',u:RAW`\mathrm{mS}`,v:iq/0.026},{l:RAW`r_{out}\approx\dfrac1{g_{m,n}+g_{m,p}}`,u:RAW`\Omega`,v:rout*1e3},{l:RAW`P_{S,\text{idle}}`,u:RAW`\mathrm{mW}`,v:ps*1e3}],
-    steps:[RAW`$V_{BE}=V_T\ln\dfrac{I_Q}{I_S}=0.026\ln\dfrac{${iq}\times10^{-3}}{${nt(is_)}}=\mathbf{${nt(vbe)}\,V}$.`,RAW`The voltage between the two bases is two $V_{BE}$: $V_{BB}=2V_{BE}=\mathbf{${nt(vbb)}\,V}$ (two diodes or a $V_{BE}$ multiplier).`,RAW`$g_m=\dfrac{I_Q}{V_T}=\mathbf{${nt(iq/0.026)}\,\mathrm{mS}}$. For small signals the two transistors act in parallel: $r_{out}=\dfrac{1}{2g_m}=\mathbf{${nt(rout*1e3)}\,\Omega}$ (much smaller than the load).`,RAW`Idle supply power: $P_S=2V_{CC}I_Q=\mathbf{${nt(ps*1e3)}\,\mathrm{mW}}$ (it was zero in class B, this is the price).`]}}},
+    ans:[{l:'V_{BE}',u:RAW`\mathrm V`,v:vbe},{l:'V_{BB}',u:RAW`\mathrm V`,v:vbb},{l:'g_m\\ (\\text{each})',u:RAW`\mathrm{mS}`,v:iq/0.026},{l:RAW`r_{out}\approx\dfrac1{g_{m,n}+g_{m,p}}`,u:RAW`\Omega`,v:rout},{l:RAW`P_{S,\text{idle}}`,u:RAW`\mathrm{mW}`,v:ps*1e3}],
+    steps:[RAW`$V_{BE}=V_T\ln\dfrac{I_Q}{I_S}=0.026\ln\dfrac{${iq}\times10^{-3}}{${nt(is_)}}=\mathbf{${nt(vbe)}\,V}$.`,RAW`The voltage between the two bases is two $V_{BE}$: $V_{BB}=2V_{BE}=\mathbf{${nt(vbb)}\,V}$ (two diodes or a $V_{BE}$ multiplier).`,RAW`$g_m=\dfrac{I_Q}{V_T}=\mathbf{${nt(iq/0.026)}\,\mathrm{mS}}$. For small signals the two transistors act in parallel: $r_{out}=\dfrac{1}{2g_m}=\mathbf{${nt(rout)}\,\Omega}$ (much smaller than the load).`,RAW`Idle supply power: $P_S=2V_{CC}I_Q=\mathbf{${nt(ps*1e3)}\,\mathrm{mW}}$ (it was zero in class B, this is the price).`]}}},
  {id:'p4',title:'Transformer-coupled class A',sub:'RL\', ICQ, PL,max, 50% efficiency',make(){
    const vcc=pick([10,12,24]),rl=pick([4,8,16]),n=pick([2,3,4,5]);
    const rlp=n*n*rl,icq=vcc/rlp*1e3,pl=vcc*vcc/(2*rlp),ps=vcc*icq*1e-3;
