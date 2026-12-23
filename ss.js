@@ -9,6 +9,8 @@ const diamond=(x,m)=>`<path d="M${x} ${m-22} L${x+17} ${m} L${x} ${m+22} L${x-17
 /* controlled current source, arrow downward */
 const dep=(x,y1,y2,l,side='l')=>{const m=(y1+y2)/2;return ln([x,y1],[x,m-22])+diamond(x,m)+ln([x,m-10],[x,m+6])+arrowHead(x,m+11,0,1,8)+ln([x,m+22],[x,y2])+
   (side==='l'?lab(x-22,m,l,'end',100):lab(x+22,m,l,'start',100))};
+/* the same source with the current flowing upward */
+const depUp=(x,y1,y2,l)=>{const m=(y1+y2)/2;return ln([x,y1],[x,m-22])+diamond(x,m)+ln([x,m+10],[x,m-6])+arrowHead(x,m-11,0,-1,8)+ln([x,m+22],[x,y2])+lab(x+22,m,l,'start',100)};
 /* controlled voltage source to ground */
 const vcvs=(x,y1,y2,l)=>{const m=(y1+y2)/2;return ln([x,y1],[x,m-22])+diamond(x,m)+`<text x="${x}" y="${m-4}" text-anchor="middle" style="font-size:12px;font-weight:600">+</text><text x="${x}" y="${m+13}" text-anchor="middle" style="font-size:12px;font-weight:600">−</text>`+ln([x,m+22],[x,y2])+lab(x-22,m,l,'end',100)};
 
@@ -46,13 +48,14 @@ function casc({bjt,test}){
 }
 
 /* high-frequency model: CS / CE, optionally with a cascode on top */
-function hf({casc,cin,cf,cl,bjt}){
+function hf({casc,cin,cf,cl,bjt,cx,co}){
   const y=150,yO=40,yB=250,out=casc?yO:y;
   let d=vs(40,200,'v_s')+ln([40,187],[40,y],[60,y])+R_(60,y,140,y,'R_S')+ln([140,y],[180,y])+G(40,213)+dot(180,y);
   if(bjt)d+=R_(130,y,130,yB,'r_\\pi',-38)+G(130,yB)+dot(130,y);
   d+=C_(180,y,180,yB,cin)+G(180,yB)+cap(180,y,310,y)+lab(245,y-22,cf,'middle',60);
   d+=dep(320,y,yB,'g_{m1}v_1','r')+G(320,yB)+dot(320,y)+lab(196,y+22,'v_1','start',30)+ln([310,y],[320,y]);
-  if(casc){d+=dep(320,yO,y,'g_{m2}v_X','r')+lab(346,y-14,'X','start',20)+R_(430,y,430,yB,'1/g_{m2}',10)+ln([320,y],[430,y])+G(430,yB);
+  if(casc){d+=depUp(320,yO,y,'g_{m2}v_X')+lab(340,y-14,'X','start',20);
+    if(cx)d+=ln([320,y],[420,y])+C_(420,y,420,yB,cx)+G(420,yB);if(co)d+=C_(440,yO,440,120,co)+G(440,120)+dot(440,yO);
     d+=ln([320,yO],[520,yO])+R_(520,yO,520,yB,'R_D',10)+G(520,yB)+term(564,yO,'v_{out}','r')+ln([520,yO],[560,yO]);
     return svg(620,280,d);}
   d+=ln([320,y],[520,y])+R_(430,y,430,yB,'R_D',10)+G(430,yB)+term(524,y,'v_{out}','r');
@@ -73,8 +76,8 @@ function lcosc(type){
   const t=type==='colpitts',y=70,yB=200;
   let d=(t?L_(140,y,380,y,'L'):C_(140,y,380,y,'C'))+dot(140,y)+dot(380,y)+(t?C_(140,y,140,yB,'C_1'):L_(140,y,140,yB,'L_1'))+G(140,yB);
   d+=dep(280,y+30,yB,'g_mv_{gs}')+ln([280,y+30],[380,y+30])+ln([380,y],[380,y+30])+G(280,yB)+(t?C_(380,y+30,380,yB,'C_2'):L_(380,y+30,380,yB,'L_2'))+G(380,yB);
-  d+=lab(110,y-14,'v_{gs}','end',60)+ln([380,y],[440,y])+term(444,y,'v_{out}','r');
-  return svg(510,230,d);
+  d+=lab(110,y-14,'v_{gs}','end',60)+ln([380,y],[520,y])+dot(460,y)+R_(460,y,460,yB,'R')+G(460,yB)+term(524,y,'v_{out}','r');
+  return svg(590,230,d);
 }
 
 const tank=()=>{let d=ln([60,40],[420,40])+ln([60,180],[420,180]);
@@ -97,6 +100,25 @@ const opInv=()=>{let d=vs(50,120,'v_s')+G(50,133)+ln([50,107],[50,60],[70,60])+R
 const half=(o={})=>csm({vin:'\\tfrac{v_{id}}2',ro:o.ro===undefined?'r_o':o.ro,out:'v_{o1}',...o});
 const two=(a,b,ta,tb)=>`<div>${ta}</div>${a}<div>${tb}</div>${b}`;
 
+/* feedback pages: common gate with a divider at the gate; two-stage amplifier */
+const cgdiv=()=>svg(560,280,vs(60,215,'v_s')+ln([60,202],[60,170],[200,170])+G(60,228)+lab(130,154,'S','middle',30)+dep(200,50,170,'g_mv_{gs}')+ln([200,50],[480,50])+lab(200,34,'D','middle',30)+
+  R_(300,50,300,170,'R_D')+G(300,170)+dot(300,50)+dot(420,50)+term(484,50,'v_o','r')+R_(420,50,420,150,'R_1')+dot(420,150)+ln([420,150],[380,150])+term(376,150,'G','l')+R_(420,150,420,240,'R_2')+G(420,240));
+const twost=()=>svg(640,340,vs(50,105,'v_s')+ln([50,92],[50,50],[100,50])+G(50,118)+term(104,50,'G_1','r')+dep(220,50,170,'g_{m1}v_{gs1}')+ln([220,50],[320,50])+dot(300,50)+R_(300,50,300,150,'R_D')+G(300,150)+term(324,50,'v_{gs2}','r')+
+  ln([220,170],[220,240],[540,240])+lab(240,226,'S_1','middle',40)+dep(460,50,170,'g_{m2}v_{gs2}')+G(460,170)+ln([460,50],[590,50])+dot(540,50)+term(594,50,'v_o','r')+R_(540,50,540,240,'R_2')+dot(540,240)+R_(540,240,540,310,'R_1')+G(540,310));
+/* two CS stages with every capacitor */
+const twocs=()=>{const y=70,b=180;return '<div style="overflow-x:auto"><div style="min-width:640px">'+svg(880,220,vs(40,125,'v_s')+ln([40,112],[40,y],[60,y])+G(40,138)+R_(60,y,140,y,'R_G')+ln([140,y],[170,y])+dot(170,y)+C_(170,y,170,b,'C_{GS1}')+G(170,b)+C_(170,y,310,y,'C_{GD1}')+dot(310,y)+dep(310,y,b,'g_{m1}v_1','r')+G(310,b)+lab(150,y+22,'v_1','end',30)+
+  ln([310,y],[540,y])+dot(420,y)+R_(420,y,420,b,'R_{D1}')+G(420,b)+dot(520,y)+C_(520,y,520,b,'C_A')+G(520,b)+lab(470,y-16,'X','middle',30)+C_(520,y,650,y,'C_{GD2}')+dot(650,y)+dep(650,y,b,'g_{m2}v_X','r')+G(650,b)+ln([650,y],[840,y])+dot(750,y)+R_(750,y,750,b,'R_{D2}')+G(750,b)+dot(820,y)+C_(820,y,820,b,'C_{DB2}')+G(820,b)+term(844,y,'','r')+lab(840,y-20,'v_{out}','middle',50)+lab(300,208,'C_A=C_{DB1}+C_{GS2}','middle',180))+'</div></div>'};
+/* fT: current in, output shorted */
+const ftm=()=>svg(520,210,G(60,140)+ln([60,140],[60,123])+isrc(60,110,'i_{in}')+ln([60,97],[60,60],[160,60])+dot(160,60)+C_(160,60,160,170,'C_{GS}')+G(160,170)+lab(142,84,'v_{gs}','end',50)+C_(160,60,300,60,'C_{GD}')+dot(300,60)+dep(300,60,170,'g_mv_{gs}','r')+G(300,170)+ln([300,60],[440,60],[440,170])+G(440,170)+flowDown(460,90,130,'i_o',8));
+/* Zout of a follower with a test source at the output */
+const zout=()=>svg(560,280,R_(90,60,90,200,'R_S')+G(90,200)+ln([90,60],[190,60])+lab(190,42,'G','middle',30)+C_(190,60,190,200,'C_{GS}')+dep(320,60,200,'g_mv_{gs}','r')+ln([320,60],[400,60])+G(400,60)+lab(400,42,'D\\ (\\text{ac gnd})','middle',100)+ln([190,200],[470,200])+dot(320,200)+lab(320,220,'S','middle',30)+vs(470,235,'v_x')+ln([470,200],[470,222])+G(470,248));
+/* tuned oscillator: the second coil is a controlled voltage source at the gate */
+const tunedm=()=>svg(600,210,vcvs(120,50,160,'-\\tfrac MLv_o')+G(120,160)+ln([120,50],[150,50])+term(154,50,'v_{gs}','r')+dep(300,50,160,'g_mv_{gs}')+G(300,160)+ln([300,50],[540,50])+[[360,'L'],[430,'C'],[500,'R']].map(([x,l])=>dot(x,50)+(l==='L'?L_:l==='C'?C_:R_)(x,50,x,160,l)+G(x,160)).join('')+term(544,50,'v_o','r'));
+/* BJT common base and emitter follower */
+const cbm=()=>svg(520,250,vs(60,205,'v_{in}')+ln([60,192],[60,170],[260,170])+G(60,218)+lab(110,154,'E','middle',30)+dot(150,170)+R_(150,60,150,170,'r_\\pi')+ln([150,60],[110,60])+G(110,60)+lab(150,42,'B','middle',30)+lab(134,84,'+','end',20)+lab(134,148,'-','end',20)+lab(134,116,'v_\\pi','end',40)+dep(280,60,170,'g_mv_\\pi','r')+ln([260,170],[280,170])+ln([280,60],[440,60])+lab(280,42,'C','middle',30)+dot(390,60)+R_(390,60,390,170,'R_C')+G(390,170)+term(444,60,'v_{out}','r'));
+const ccm=()=>svg(520,290,vs(60,115,'v_{in}')+ln([60,102],[60,60],[150,60])+G(60,128)+lab(150,42,'B','middle',30)+R_(150,60,150,170,'r_\\pi')+lab(134,84,'+','end',20)+lab(134,148,'-','end',20)+lab(134,116,'v_\\pi','end',40)+dep(290,60,170,'g_mv_\\pi','r')+ln([290,60],[380,60])+G(380,60)+lab(380,42,'C\\ (\\text{ac gnd})','middle',100)+ln([150,170],[430,170])+dot(290,170)+R_(290,170,290,260,'R_L')+G(290,260)+term(434,170,'v_{out}','r')+lab(200,186,'E','middle',30));
+const bstage=k=>k==='cb'?cbm():k==='cc'?ccm():csm({vin:'v_{in}',rpi:'r_\\pi',ctl:'v_\\pi',gm:'g_mv_\\pi',ro:'',rs:'R_E',load:'R_C'});
+
 /* generator id -> drawing (r is the freshly made question) */
 const MODEL={
   b1:()=>casc({}), b2:()=>casc({bjt:true}),
@@ -113,12 +135,17 @@ const MODEL={
   f7:()=>hf({cin:'C_{GS}',cf:'C_{GD}',cl:'C_L'}),
   o1:wien, o2:phase, o3:()=>lcosc('colpitts'), o4:()=>lcosc('hartley'), o5:crystal,
   o7:()=>csm({ro:'',cl:'C_L',vin:'v_{i}',out:'v_{o}'}), o8:tank,
+  g11:cgdiv, g12:twost, f8:twocs, f10:ftm, f12:zout, o9:tunedm,
+  f9:()=>hf({cin:'C_{GS}',cf:'C_{GD}',casc:true,cx:'C_A',co:'C_L'})+'<div>$C_A=C_{DB1}+C_{SB2}+C_{GS2}$, $C_L=C_{GD2}+C_{DB2}$</div>',
+  b7:()=>csm({vin:'v_i',ro:'r_{o1}',load:'r_{o2}',out:'v_o'}), b8:r=>bstage(r.par.k),
   g2:opNon, g3:opInv, g4:()=>csm({rs:'R_S',vin:'v_{in}',out:'v_o'})
 };
+/* these have an equivalent circuit, but nothing to draw as a small-signal exercise */
+const NODRAW=['d4','o5'];
 const all=[...(window.POOLS||[]).flatMap(p=>p.gens),...(typeof GEN!=='undefined'?GEN:[])];
 all.forEach(g=>{
   const model=MODEL[g.id];if(!model)return;
   const make=g.make.bind(g);
-  g.make=()=>{const r=make();r.steps=[`<b>Small-signal equivalent</b> (supplies and bias voltages are ac ground)${model(r)}`,...r.steps];return r};
+  g.make=()=>{const r=make(),d=model(r);if(!NODRAW.includes(g.id))r.ss=d;r.steps=[`<b>Small-signal equivalent</b> (supplies and bias voltages are ac ground)${d}`,...r.steps];return r};
 });
 })();

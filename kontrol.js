@@ -122,6 +122,11 @@ pools.forEach(p=>p.gens.forEach(g=>{
     if(INDEP[g.id]){try{INDEP[g.id](q)}catch(e){fail(g.id+' check: '+e.message);break}}
     if(i<40){texts(q.text,g.id);q.steps.forEach(s=>texts(s,g.id));q.ans.forEach(a=>texts(`$${a.l}$ ${a.u?'$'+a.u+'$':''}`,g.id));if(q.fig)texts(q.fig,g.id+' fig')}
   }}));
+/* the exam: every problem has a real circuit, and drawings come up often */
+{const P=w.EXAM.pools(),mix=(m,n)=>{w.EXAM.ex.mix=m;return w.EXAM.paper(P,n)};let dr=0,all=0;
+ P.forEach(p=>{if(!p.gens.length)fail('exam topic without problems: '+p.name);p.gens.forEach(g=>{const q=g.make();if(!/<svg/.test(q.fig||''))fail('exam: '+g.id+' has no circuit');if(q.ss)texts(q.ss,g.id+' model')})});
+ for(const m of ['syllabus','equal'])for(const n of [5,8,10,12])for(let i=0;i<15;i++){const qs=mix(m,n),d=qs.filter(q=>q.ss).length;all+=n;dr+=d;if(qs.length!==n||d<n/2)fail(`exam ${m} ${n}: ${qs.length} problems, ${d} drawings`)}
+ console.log(`exam: ${P.reduce((a,p)=>a+p.gens.length,0)} types, ${Math.round(dr/all*100)}% of the problems ask for a drawing`)}
 X.CARDS.forEach(c=>{[c.q,c.a,c.note,c.trap].forEach(s=>texts(s,'card '+c.id));if(c.fig)texts(c.fig(),'card '+c.id)});
 Object.keys(X.TOPICS).forEach(t=>{if(/NaN|Infinity/.test(X.topicCurve(t)))fail('curve '+t)});
 ['A','B','AB','C','D'].forEach(k=>texts(w.PAC(k),'power class '+k));
