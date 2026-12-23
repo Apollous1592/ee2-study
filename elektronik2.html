@@ -108,12 +108,12 @@ ul.clean{margin:6px 0;padding-left:20px;color:var(--ink2)}
 ul.clean li{margin:5px 0}
 </style>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="cards.css">
 </head>
 <body>
 <header><div class="bar"><div class="brand">Electronics <i>II</i></div><div class="mods" id="mods"></div></div></header>
 <main id="main"></main>
 
-<script src="vendor/three.min.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
 <script src="vendor/katex/auto-render.min.js"></script>
 <script>
@@ -151,7 +151,7 @@ const src=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="13" ${S}/><text x="${x}" y="$
 const isrc=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="13" ${S}/>`+ln([x,y+8],[x,y-6])+`<polygon points="${x},${y-9} ${x-4.5},${y-2} ${x+4.5},${y-2}" fill="${INK}"/>`+lab(x-20,y,l,'end',50);
 function opamp(x,y,plusTop){const a=plusTop?'+':'−',b=plusTop?'−':'+';
   return `<polygon points="${x},${y-40} ${x},${y+40} ${x+70},${y}" ${S} fill="#1d222c"/><text x="${x+7}" y="${y-15}" style="font-size:16px;font-weight:600">${a}</text><text x="${x+7}" y="${y+25}" style="font-size:16px;font-weight:600">${b}</text>`;}
-const nmos=(x,y)=>ln([x-30,y],[x-8,y])+ln([x-8,y-16],[x-8,y+16])+ln([x,y-16],[x,y+16])+ln([x,y-12],[x+16,y-12],[x+16,y-34])+ln([x,y+12],[x+16,y+12],[x+16,y+34])+`<polygon points="${x+1},${y+12} ${x+9},${y+8} ${x+9},${y+16}" fill="${INK}"/>`;
+const nmos=(x,y)=>ln([x-30,y],[x-8,y])+ln([x-8,y-16],[x-8,y+16])+ln([x,y-16],[x,y+16])+ln([x,y-12],[x+16,y-12],[x+16,y-34])+ln([x,y+12],[x+16,y+12],[x+16,y+34])+`<polygon points="${x+12},${y+12} ${x+4},${y+8} ${x+4},${y+16}" fill="${INK}"/>`;
 const svg=(w,h,inner)=>`<div class="svgwrap"><svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${w+60}px;height:auto">${inner}</svg></div>`;
 
 const CIRCUITS=[
@@ -198,7 +198,7 @@ const CIRCUITS=[
    res(300,165,160,165)+ln([160,165],[130,165],[130,90])+
    lab(318,138,'R_L')+lab(318,192,'R_1')+lab(230,190,'R_2','middle',40)+lab(335,100,'I_o\\downarrow','start',60),
    samp:'I',mix:'shunt',type:'current amplifier',
-   why:R`$I_o$ flows through $R_L$ and down into $R_1$. $R_2$ samples a part of $I_o$ from this node. Even with a shorted load $I_o$ stays the same, so this is <b>current sampling</b>. $I_f$ enters the inverting input node (virtual ground) as a current, so it is <b>shunt mixing</b>. Ideally $I_o=I_s\left(1+\dfrac{R_2}{R_1}\right)$.`}
+   why:R`$I_o$ flows through $R_L$ and down into $R_1$. $R_2$ samples a part of $I_o$ from this node. Even with a shorted load $I_o$ stays the same, so this is <b>current sampling</b>. $I_f$ enters the inverting input node (virtual ground) as a current, so it is <b>shunt mixing</b>. Ideally $\left|\dfrac{I_o}{I_s}\right|=1+\dfrac{R_2}{R_1}$ (with the arrows as drawn the sign is negative: $I_s$ flows in, $I_o$ flows up out of $R_1$).`}
 ];
 
 /* ================= grafik (log-x) ================= */
@@ -234,7 +234,15 @@ function textSprite(main,sub,color='#e6e8ee',size=0.9){
   const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(size*1.6,size,1);sp.renderOrder=10;return sp;
 }
+/* three.js (600 kB) is fetched only when a 3D scene is opened */
+let threeReady=null;
+function loadThree(){return threeReady=threeReady||new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/three.min.js';s.onload=ok;s.onerror=()=>{threeReady=null;no()};document.head.appendChild(s)})}
 function LoopScene(host){
+  let s=null,last=null;const call=(f,a)=>{last=[f,a];if(s)s[f](...a)};
+  loadThree().then(()=>{if(!host.isConnected)return;s=LoopScene3D(host);if(last)s[last[0]](...last[1])},()=>{host.innerHTML='<p class="score">The 3D view could not be loaded.</p>'});
+  return{setT:(...a)=>call('setT',a),setOsc:(...a)=>call('setOsc',a),getAmp:()=>s?s.getAmp():0};
+}
+function LoopScene3D(host){
   const W=host.clientWidth||600,H=host.clientHeight||400;
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(W,H);host.appendChild(renderer.domElement);
@@ -368,7 +376,7 @@ function tabOzet(el){
 let topoState={ci:null,done:false};
 const TOPO_NAMES={'V-series':'Series–Shunt (Voltage–Series)','V-shunt':'Shunt–Shunt (Voltage–Shunt)','I-series':'Series–Series (Current–Series)','I-shunt':'Shunt–Series (Current–Shunt)'};
 function tabTopo(el){
-  function newQ(){let i;do{i=Math.floor(Math.random()*CIRCUITS.length)}while(i===topoState.ci);topoState={ci:i,done:false};draw()}
+  function newQ(){let bag=topoState.bag||[];if(!bag.length)bag=CIRCUITS.map((_,i)=>i).filter(i=>i!==topoState.ci);const i=bag.splice(Math.floor(Math.random()*bag.length),1)[0];topoState={ci:i,done:false,bag};draw()}
   function draw(){
     const c=CIRCUITS[topoState.ci],sc=store.get().topo||[0,0];
     el.innerHTML=`<div class="card"><div class="eyebrow">Topology identification</div><h2>${c.name}</h2>
@@ -469,7 +477,7 @@ const GEN=[
    return{text:R`In an inverting op-amp amplifier $R_1=${R1}${kO}$, $R_2=${R2}${kO}$ and $A_0=${nt(A0,2)}$. Also find how much larger the input resistance is than $R_1$ ($R_{in}-R_1$).`,
     ans:[{l:R`T=\beta A_0`,u:'',v:T},{l:R`A_v=V_o/V_s\ (\text{signed})`,u:R`\mathrm{V/V}`,v:Av},{l:R`R_{in}-R_1`,u:R`\Omega`,v:dRin},{l:R`\text{gain error}`,u:'%',v:err}],
     steps:[R`Topology: <b>shunt–shunt</b>. $\beta=\dfrac{R_1}{R_1+R_2}=${nt(b)}$ and $T=A_0\beta=\mathbf{${nt(T)}}$.`,R`Ideal gain: $-R_2/R_1=${-k}$. Actual gain: $A_v=-\dfrac{R_2}{R_1}\dfrac{T}{1+T}=\mathbf{${nt(Av)}}$.`,
-     R`Input: the resistance of the virtual-ground node is $\dfrac{R_2}{1+A_0}$ (Miller). $R_{in}=R_1+\dfrac{R_2}{1+A_0}$, so $R_{in}-R_1=\dfrac{${R2}\,\mathrm{k}\Omega}{1+${nt(A0,2)}}=\mathbf{${nt(dRin)}\,\Omega}$.`,R`Hata $=\dfrac1{1+T}=\mathbf{${nt(err)}\%}$.`]}}},
+     R`Input: the resistance of the virtual-ground node is $\dfrac{R_2}{1+A_0}$ (Miller). $R_{in}=R_1+\dfrac{R_2}{1+A_0}$, so $R_{in}-R_1=\dfrac{${R2}\,\mathrm{k}\Omega}{1+${nt(A0,2)}}=\mathbf{${nt(dRin)}\,\Omega}$.`,R`Error $=\dfrac1{1+T}=\mathbf{${nt(err)}\%}$.`]}}},
  {id:'g4',title:'Find Rd',sub:'Source degeneration (series–series)',make(){
    const gm=pick([2,4,5,10]),Rs=pick([0.2,0.5,1,2]),Rd0=pick([2,4,5,10]);
    const T=gm*Rs,Gf=gm/(1+T),Av=Rd0*Gf,AvS=sig(Av,3),Rd=AvS/Gf;
@@ -490,6 +498,7 @@ const GEN=[
      R`$GM=-20\log(\beta|A(jf_{180})|)=-20\log(${b}\times${nt(m180)})=\mathbf{${nt(GM)}\,\mathrm{dB}}$ ${GM<0?'(negative, so <b>unstable</b>)':'(positive, so <b>stable</b>)'}.`]}}}
 ];
 let qState={g:0,cur:null};
+const UNSCORED='<p class="score">Solution opened before checking, so this problem does not count in your score.</p>';
 const parseNum=s=>parseFloat(String(s).trim().replace(',','.'));
 function tabSoru(el){
   function nextQ(){qState.cur=GEN[qState.g].make();draw()}
@@ -507,7 +516,7 @@ function tabSoru(el){
       q.ans.forEach((a,i)=>{const inp=$('#in'+i,el),v=parseNum(inp.value),ok=isFinite(v)&&Math.abs(v-a.v)<=0.03*Math.abs(a.v)+1e-9;all=all&&ok;inp.className=ok?'ok':'bad'});
       if(!q.scored){q.scored=true;store.add(GEN[qState.g].id,all)}
       $('#sol',el).innerHTML=all?'<div class="note g"><b>All correct.</b> Try a new problem.</div>':'<div class="note r">Some answers are wrong. Use “Show solution” to study the steps, then move on to a new problem.</div>'};
-    $('#shw',el).onclick=()=>{$('#sol',el).innerHTML=`<div class="note b"><ol>${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;rm($('#sol',el))};
+    $('#shw',el).onclick=()=>{const free=!q.scored;q.scored=true;$('#sol',el).innerHTML=`<div class="note b">${free?UNSCORED:''}<ol>${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;rm($('#sol',el))};
     $('#nxt',el).onclick=nextQ;
   }
   if(!qState.cur)qState.cur=GEN[qState.g].make();draw();
@@ -556,8 +565,9 @@ window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTim
 </script>
 <script src="circ.js"></script>
 <script src="osc.js"></script><script src="freq.js"></script><script src="diff.js"></script><script src="power.js"></script>
-<script src="bank.js"></script><script src="topics.js"></script><script src="ss.js"></script><script src="exam.js"></script>
+<script src="bank.js"></script><script src="topics.js"></script><script src="board.js"></script><script src="ss.js"></script><script src="exam.js"></script>
 <script src="lab.js"></script><script src="ui.js"></script>
+<script src="cards.js"></script><script src="home.js"></script>
 <script>document.fonts.ready.then(render);</script>
 </body>
 </html>

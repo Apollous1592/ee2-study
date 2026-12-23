@@ -2,11 +2,26 @@
 (function(){
 const HKEY='ee3012_exam_history';
 const hist={get(){try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return[]}},add(r){try{const h=hist.get();h.unshift(r);localStorage.setItem(HKEY,JSON.stringify(h.slice(0,10)))}catch(e){}}};
-const ex={phase:'setup',n:8,mins:60,sel:null,qs:[],idx:0,end:0,timer:null,res:null};
+const SKEY='ee3012_exam_running';
+/* lecture weeks per topic (syllabus); the circuit problems count like one extra week */
+const WEEKS={'Feedback':5,'Frequency Response':3,'Oscillators':2,'Differential Amplifier':1,'Power Amplifiers':1,'Circuit Problems':1};
+const ex={phase:'setup',mix:'syllabus',n:8,mins:60,sel:null,qs:[],idx:0,end:0,timer:null,res:null};
 function pools(){
   const p=[];if(typeof GEN!=='undefined')p.push({name:'Feedback',gens:GEN});
   return p.concat(window.POOLS||[]);
 }
+/* the running paper survives a reload or a closed tab */
+const keep={save(){try{localStorage.setItem(SKEY,JSON.stringify({qs:ex.qs,idx:ex.idx,start:ex.start,end:ex.end}))}catch(e){}},
+  drop(){try{localStorage.removeItem(SKEY)}catch(e){}},
+  load(){try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.qs&&s.qs.length){Object.assign(ex,s,{phase:'run',res:null});return true}}catch(e){}return false}};
+/* how many problems each topic gets: largest remainder */
+function share(names,n){
+  const w=names.map(x=>ex.mix==='syllabus'?WEEKS[x]||1:1),sum=w.reduce((a,b)=>a+b,0),q=w.map(x=>x/sum*n),c=q.map(Math.floor);
+  let left=n-c.reduce((a,b)=>a+b,0);
+  q.map((x,i)=>[x-c[i],Math.random(),i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).forEach(([,,i])=>{if(left>0){c[i]++;left--}});
+  return c;
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 
 function tabExam(el){
@@ -24,23 +39,29 @@ function setup(el){
    <h3>Number of problems</h3><div class="chips" id="cn" style="grid-template-columns:repeat(4,minmax(0,120px))">${[5,8,10,12].map(n=>`<button data-v="${n}" class="${n===ex.n?'on':''}"><b>${n}</b></button>`).join('')}</div>
    <h3 style="margin-top:18px">Time limit</h3><div class="chips" id="cm" style="grid-template-columns:repeat(4,minmax(0,120px))">${[30,45,60,90].map(n=>`<button data-v="${n}" class="${n===ex.mins?'on':''}"><b>${n} min</b></button>`).join('')}</div>
    <h3 style="margin-top:18px">Topics</h3><div class="chips" id="cs">${P.map((p,i)=>`<button data-i="${i}" class="${ex.sel[i]?'on':''}"><b>${p.name}</b><span>${p.gens.length} problem types</span></button>`).join('')}</div>
+   <h3 style="margin-top:18px">Mix</h3><div class="chips" id="cw" style="grid-template-columns:repeat(2,minmax(0,260px))"><button data-v="syllabus" class="${ex.mix==='syllabus'?'on':''}"><b>Syllabus weight</b><span>By lecture weeks: feedback gets the most problems</span></button><button data-v="equal" class="${ex.mix==='equal'?'on':''}"><b>Equal</b><span>Same number from every topic</span></button></div>
    <div class="row" style="margin-top:20px"><button class="btn" id="go">Start exam</button></div>
    ${H.length?`<h3 style="margin-top:26px">Previous attempts</h3><table><tr><th>Date</th><th>Problems</th><th>Time used</th><th>Score</th></tr>${H.map(h=>`<tr><td>${h.date}</td><td>${h.n}</td><td>${h.used}</td><td><b>${h.score}%</b></td></tr>`).join('')}</table>`:''}</div>`;
   rm(el);
   el.querySelectorAll('#cn button').forEach(b=>b.onclick=()=>{ex.n=+b.dataset.v;setup(el)});
   el.querySelectorAll('#cm button').forEach(b=>b.onclick=()=>{ex.mins=+b.dataset.v;setup(el)});
+  el.querySelectorAll('#cw button').forEach(b=>b.onclick=()=>{ex.mix=b.dataset.v;setup(el)});
   el.querySelectorAll('#cs button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ex.sel[i]=!ex.sel[i];setup(el)});
   $('#go',el).onclick=()=>{
-    const gens=[];P.forEach((p,i)=>{if(ex.sel[i])p.gens.forEach(g=>gens.push({mod:p.name,g}))});
-    if(!gens.length){alert('Select at least one topic.');return}
-    // shuffle, then cycle so problem types spread out
-    for(let i=gens.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[gens[i],gens[j]]=[gens[j],gens[i]]}
-    ex.qs=[];for(let k=0;k<ex.n;k++){const it=gens[k%gens.length],q=it.g.make();q.mod=it.mod;q.gt=it.g.title;q.vals=q.ans.map(()=>'');ex.qs.push(q)}
-    ex.idx=0;ex.start=Date.now();ex.end=ex.start+ex.mins*60000;ex.phase='run';ex.res=null;run(el);
+    const on=P.filter((p,i)=>ex.sel[i]);
+    if(!on.length){alert('Select at least one topic.');return}
+    // problem types repeat only when a topic runs out of them
+    const cnt=share(on.map(p=>p.name),ex.n),gens=[];
+    on.forEach((p,i)=>{let bag=[];for(let k=0;k<cnt[i];k++){if(!bag.length)bag=shuffle([...p.gens]);gens.push({mod:p.name,g:bag.pop()})}});
+    shuffle(gens);
+    ex.qs=[];for(let k=0;k<ex.n;k++){const it=gens[k],q=it.g.make();q.mod=it.mod;q.gt=it.g.title;q.vals=q.ans.map(()=>'');ex.qs.push(q)}
+    ex.idx=0;ex.start=Date.now();ex.end=ex.start+ex.mins*60000;ex.phase='run';ex.res=null;keep.save();run(el);
   };
 }
 
 function run(el){
+  if(Date.now()>=ex.end)return finish(el);
+  keep.save();
   const q=ex.qs[ex.idx];
   const answered=ex.qs.map(x=>x.vals.some(v=>String(v).trim()!==''));
   el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
@@ -53,7 +74,7 @@ function run(el){
    <div class="row" style="margin-top:14px"><button class="btn sec" id="pv" ${ex.idx===0?'disabled':''}>Previous</button><button class="btn sec" id="nx" ${ex.idx===ex.qs.length-1?'disabled':''}>Next</button><button class="btn" id="fin">Finish exam</button></div>
    <p class="score">Answers are saved as you type. Unanswered problems score zero.</p></div>`;
   rm(el);
-  const save=()=>q.ans.forEach((a,i)=>{const inp=$('#in'+i,el);if(inp)q.vals[i]=inp.value});
+  const save=()=>q.ans.forEach((a,i)=>{const inp=$('#in'+i,el);if(inp)q.vals[i]=inp.value;keep.save()});
   q.ans.forEach((a,i)=>{$('#in'+i,el).oninput=save});
   $('#nav',el).querySelectorAll('button').forEach(b=>b.onclick=()=>{save();ex.idx=+b.dataset.i;run(el)});
   $('#pv',el).onclick=()=>{save();ex.idx--;run(el)};$('#nx',el).onclick=()=>{save();ex.idx++;run(el)};
@@ -64,7 +85,7 @@ function run(el){
 }
 
 function finish(el){
-  clearInterval(ex.timer);
+  clearInterval(ex.timer);keep.drop();
   const used=Math.min(Date.now(),ex.end)-ex.start;
   let tot=0;const byMod={};
   ex.qs.forEach(q=>{
@@ -95,4 +116,5 @@ function results(el){
 }
 
 const m=MODULES.find(x=>x.id==='ex');m.ready=true;m.tabs=[['exam','Exam',tabExam]];
+keep.load();
 })();

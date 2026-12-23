@@ -100,10 +100,12 @@ const FGEN=[
  {id:'f5',title:'Sketch the Bode plot, find 3 dB',sub:'Poles, zeros and GBW',make(){
    const a0=pick([100,200,500,1000]),p1=pick([1e3,2e3,5e3,1e4]),r=pick([20,50,100]),p2=p1*r;
    const gbw=a0*p1;
+   // exact unity-gain frequency of the two-pole response
+   const x=(-(p1*p1+p2*p2)+Math.sqrt((p1*p1-p2*p2)**2+4*(a0*p1*p2)**2))/2,fu=Math.sqrt(x),ph=-(Math.atan(fu/p1)+Math.atan(fu/p2))*180/Math.PI;
    const adb=20*Math.log10(a0);
-   return{fig:null,text:RAW`The gain of an amplifier is $H(s)=\dfrac{${a0}}{(1+s/\omega_{p1})(1+s/\omega_{p2})}$ with $f_{p1}=${p1/1e3}\,\mathrm{kHz}$ and $f_{p2}=${p2/1e3}\,\mathrm{kHz}$. Treat the low-frequency pole as dominant (and check that assumption).`,
-    ans:[{l:'A_0',u:RAW`\mathrm{dB}`,v:adb},{l:RAW`f_{3dB}\approx f_{p1}`,u:RAW`\mathrm{kHz}`,v:p1/1e3},{l:RAW`\text{GBW}=A_0f_{p1}`,u:RAW`\mathrm{MHz}`,v:gbw/1e6},{l:RAW`f_{p2}/f_{p1}`,u:'',v:r},{l:RAW`\text{Phase}\ (f=f_u)`,u:RAW`{}^\circ`,v:-(Math.atan(gbw/p1)+Math.atan(gbw/p2))*180/Math.PI}],
-    steps:[RAW`$A_0=20\log_{10}${a0}=\mathbf{${nt(adb)}\,\mathrm{dB}}$.`,RAW`$f_{p2}/f_{p1}=${r}\ge4$, so the dominant-pole approximation holds: $f_{3dB}\approx f_{p1}=\mathbf{${nt(p1/1e3)}\,\mathrm{kHz}}$.`,RAW`Gain-bandwidth product $A_0f_{p1}=${a0}\cdot${p1/1e3}\,\mathrm{kHz}=\mathbf{${nt(gbw/1e6)}\,\mathrm{MHz}}$ and $f_u\approx\mathrm{GBW}$.`,RAW`Phase at $f_u$: $-\arctan(f_u/f_{p1})-\arctan(f_u/f_{p2})=-${nt(Math.atan(gbw/p1)*180/Math.PI)}{}^\circ-${nt(Math.atan(gbw/p2)*180/Math.PI)}{}^\circ=\mathbf{${nt(-(Math.atan(gbw/p1)+Math.atan(gbw/p2))*180/Math.PI)}{}^\circ}$.`]}}}
+   return{fig:null,text:RAW`The gain of an amplifier is $H(s)=\dfrac{${a0}}{(1+s/\omega_{p1})(1+s/\omega_{p2})}$ with $f_{p1}=${p1/1e3}\,\mathrm{kHz}$ and $f_{p2}=${p2/1e3}\,\mathrm{kHz}$. Use the dominant-pole approximation for $f_{3dB}$, but find the unity-gain frequency $f_u$ from the full two-pole magnitude.`,
+    ans:[{l:'A_0',u:RAW`\mathrm{dB}`,v:adb},{l:RAW`f_{3dB}\approx f_{p1}`,u:RAW`\mathrm{kHz}`,v:p1/1e3},{l:RAW`\text{GBW}=A_0f_{p1}`,u:RAW`\mathrm{MHz}`,v:gbw/1e6},{l:RAW`f_{p2}/f_{p1}`,u:'',v:r},{l:'f_u',u:RAW`\mathrm{MHz}`,v:fu/1e6},{l:RAW`\text{Phase}\ (f=f_u)`,u:RAW`{}^\circ`,v:ph}],
+    steps:[RAW`$A_0=20\log_{10}${a0}=\mathbf{${nt(adb)}\,\mathrm{dB}}$.`,RAW`$f_{p2}/f_{p1}=${r}\ge4$, so the dominant-pole approximation holds: $f_{3dB}\approx f_{p1}=\mathbf{${nt(p1/1e3)}\,\mathrm{kHz}}$.`,RAW`Gain-bandwidth product $A_0f_{p1}=${a0}\cdot${p1/1e3}\,\mathrm{kHz}=\mathbf{${nt(gbw/1e6)}\,\mathrm{MHz}}$. <b>Trap:</b> $f_u\approx\mathrm{GBW}$ holds only if the GBW lies below $f_{p2}$. Here it is ${gbw>p2?'above':'at'} $f_{p2}$, so the curve falls faster and $f_u$ is lower.`,RAW`$|H(jf_u)|=1$: $\left(1+\dfrac{f_u^2}{f_{p1}^2}\right)\left(1+\dfrac{f_u^2}{f_{p2}^2}\right)=A_0^2$, a quadratic in $f_u^2$: $f_u=\mathbf{${nt(fu/1e6)}\,\mathrm{MHz}}$.`,RAW`Phase at $f_u$: $-\arctan(f_u/f_{p1})-\arctan(f_u/f_{p2})=-${nt(Math.atan(fu/p1)*180/Math.PI)}{}^\circ-${nt(Math.atan(fu/p2)*180/Math.PI)}{}^\circ=\mathbf{${nt(ph)}{}^\circ}$.`]}}}
 ];
 const fq={g:0,cur:null};
 const FFAL=[

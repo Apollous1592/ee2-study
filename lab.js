@@ -116,7 +116,7 @@ function acView(k){
   const yS=hasRS?190:250,yD=90;
   d=vsrc(56,170,'v_{in}')+wire([56,157],[56,90],[150,90])+gnd(56,183)+
     (k==='fbk'?'':G('div',res(110,90,110,250)+lab(100,170,'R_G','end',40))+gnd(110,250)+dot(110,90))+
-    term(154,90,'G','l')+lab(172,(yD+yS)/2-8,'+','middle',20)+lab(172,(yD+yS)/2+14,'v_{gs}','middle',50)+
+    term(154,90,'','l')+lab(154,72,'G','middle',30)+lab(172,(yD+yS)/2-8,'+','middle',20)+lab(172,(yD+yS)/2+14,'v_{gs}','middle',50)+
     dep(300,yD,yS,'g_mv_{gs}')+G('ro',res(360,yD,360,yS)+lab(370,(yD+yS)/2,'r_o','start',34))+wire([300,yD],[360,yD])+wire([300,yS],[360,yS])+dot(300,yD)+dot(300,yS)+
     (hasRS?R_(300,yS,300,262,'R_S','rs')+gnd(300,262):gnd(300,yS));
   if(follower)d+=wire([360,yD],[430,yD])+gnd(430,yD)+out(360,yS,440);

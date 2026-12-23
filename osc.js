@@ -14,7 +14,7 @@ const MODELS={
    char:(A)=>[1,3-A,1],loopPh:u=>-Math.atan((u-1/u)/3)*180/Math.PI,loopMag:(A,u)=>A/Math.hypot(3,u-1/u),phRange:[-100,100],
    sign:1,tag:'$f_0=\\dfrac{1}{2\\pi RC},\\quad A_{min}=3$'},
  phase:{name:'Phase-shift (3 RC)',f0:(R,Cc)=>1/(2*Math.PI*Math.sqrt(6)*R*Cc),Ak:29,Adef:32,Amin:10,Amax:50,
-   char:(K)=>[1-K,6,5,1],sign:-1,phRange:[-200,100],tag:'$f_0=\\dfrac{1}{2\\pi\\sqrt6\\,RC},\\quad |A|_{min}=29$',
+   char:(K)=>[1+K,6,5,1],sign:-1,phRange:[-200,100],tag:'$f_0=\\dfrac{1}{2\\pi\\sqrt6\\,RC},\\quad |A|_{min}=29$',
    loopMag:(K,y)=>{const re=1-6*y*y,im=5*y-y**3;return K*y**3/Math.hypot(re,im)},
    loopPh:y=>{let d=Math.atan2(5*y-y**3,1-6*y*y)*180/Math.PI;if(d<0)d+=360;return 270-d-180}}
 };

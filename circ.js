@@ -94,12 +94,14 @@ CIRC.relax=()=>{
   const d=opamp(250,110,false)+ln([320,110],[350,110])+dot(350,110)+ln([350,110],[350,40])+res(350,40,270,40)+ln([270,40],[210,40],[210,90])+dot(210,90)+ln([210,90],[250,90])+
    cap(210,90,210,150)+ln([210,150],[210,160])+gnd(210,160)+
    res(350,110,350,190)+dot(350,190)+res(350,190,350,250)+gnd(350,250)+ln([350,190],[230,190],[230,130],[250,130])+
-   lab(310,18,'R','middle',40)+lab(190,126,'C','end',30)+lab(370,150,'R_1')+lab(370,220,'R_2')+lab(366,106,'V_o');
+   lab(310,18,'R','middle',40)+lab(190,126,'C','end',30)+lab(370,150,'R_2')+lab(370,220,'R_1')+lab(366,106,'V_o');
   return svg(420,290,d);
 };
 
 /* ============ Shared tab factories ============ */
+const QTABS=[]; // lets other pages open one specific problem type
 function makeQTab(GENS,st){
+  QTABS.push({GENS,st});
   return function(el){
     function nextQ(){st.cur=GENS[st.g].make();draw()}
     function draw(){
@@ -117,7 +119,7 @@ function makeQTab(GENS,st){
         q.ans.forEach((a,i)=>{const inp=$('#in'+i,el),v=parseNum(inp.value),ok=isFinite(v)&&Math.abs(v-a.v)<=0.03*Math.abs(a.v)+1e-9;all=all&&ok;inp.className=ok?'ok':'bad'});
         if(!q.scored){q.scored=true;store.add(GENS[st.g].id,all)}
         $('#sol',el).innerHTML=all?'<div class="note g"><b>All correct.</b> Try a new problem.</div>':'<div class="note r">Some answers are wrong. Use “Show solution” to study the steps, then move on to a new problem.</div>'};
-      $('#shw',el).onclick=()=>{$('#sol',el).innerHTML=`<div class="note b"><ol>${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;rm($('#sol',el))};
+      $('#shw',el).onclick=()=>{const free=!q.scored;q.scored=true;$('#sol',el).innerHTML=`<div class="note b">${free?UNSCORED:''}<ol>${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;rm($('#sol',el))};
       $('#nxt',el).onclick=nextQ;
     }
     if(!st.cur)st.cur=GENS[st.g].make();draw();
