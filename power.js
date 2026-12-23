@@ -3,6 +3,36 @@
 const RAW=String.raw,KO=RAW`\,\mathrm{k}\Omega`;
 const VT=0.026;
 
+/* ---------- One circuit per class; collector/emitter of bjt(x,y) sit at x+16, y-34 / y+34 ---------- */
+const diodeD=(x,y1,y2)=>{const c=(y1+y2)/2;return ln([x,y1],[x,c-8])+ln([x,c+8],[x,y2])+`<polygon points="${x-9},${c-8} ${x+9},${c-8} ${x},${c+8}" ${S}/>`+ln([x-9,c+8],[x+9,c+8])};
+const railNeg=(x,y,w,l)=>ln([x-w/2,y],[x+w/2,y])+lab(x,y+16,l,'middle',70);
+const load=(x0,x,y)=>dot(x0,y)+ln([x0,y],[x,y])+dot(x,y)+res(x,y,x,y+64)+gnd(x,y+64)+lab(x+14,y+34,'R_L')+ln([x,y],[x+26,y])+term(x+26,y,'v_o','r');
+const PAC={
+ A:()=>svg(400,300,rail(200,34,60,'V_{CC}')+ln([200,34],[200,66])+bjt(184,100)+src(80,135,'v_i')+ln([80,122],[80,100],[154,100])+gnd(80,148)+
+   ln([200,134],[200,187])+load(200,300,160)+isrcD(200,200,'I_Q')+ln([200,213],[200,250])+railNeg(200,250,60,'-V_{CC}')+lab(222,100,'Q_1')),
+ B:()=>svg(400,300,rail(200,34,60,'V_{CC}')+ln([200,34],[200,56])+bjt(184,90)+bjt(184,190,'pnp')+ln([200,124],[200,156])+ln([200,224],[200,250])+railNeg(200,250,60,'-V_{CC}')+
+   ln([154,90],[130,90],[130,190],[154,190])+dot(130,140)+src(64,175,'v_i')+ln([64,162],[64,140],[130,140])+gnd(64,188)+load(200,300,140)+lab(222,90,'Q_N')+lab(222,190,'Q_P')),
+ AB:()=>svg(460,364,rail(200,34,130,'V_{CC}')+ln([150,34],[150,55])+isrcD(150,68,'I_B')+ln([150,81],[150,118])+dot(150,118)+ln([150,118],[204,118])+
+   diodeD(150,118,178)+dot(150,178)+diodeD(150,178,238)+dot(150,238)+ln([150,238],[204,238])+ln([150,238],[150,275])+isrcD(150,288,'I_B')+ln([150,301],[150,322])+railNeg(200,322,130,'-V_{CC}')+
+   src(64,213,'v_i')+ln([64,200],[64,178],[150,178])+gnd(64,226)+ln([250,34],[250,84])+bjt(234,118)+bjt(234,238,'pnp')+ln([250,152],[250,204])+ln([250,272],[250,322])+load(250,350,178)+
+   lab(166,148,'D_1')+lab(166,208,'D_2')+lab(272,118,'Q_N')+lab(272,238,'Q_P')),
+ C:()=>svg(470,320,rail(260,34,150,'V_{CC}')+ind(200,34,200,130)+cap(260,34,260,130)+res(320,34,320,130)+ln([200,130],[366,130])+[200,260,320].map(x=>dot(x,130)).join('')+term(366,130,'v_o','r')+
+   ln([200,130],[200,166])+bjt(184,200)+gnd(200,234)+src(60,235,'v_i')+ln([60,222],[60,200])+cap(60,200,130,200)+ln([130,200],[154,200])+gnd(60,248)+dot(130,200)+res(130,200,130,270)+railNeg(130,270,40,'-V_{BB}')+
+   lab(214,82,'L')+lab(278,82,'C')+lab(334,82,'R_L')+lab(222,200,'Q_1')+lab(95,174,'C_B','middle',50)+lab(144,240,'R_B')),
+ D:()=>svg(510,300,term(76,120,'v_i')+ln([80,120],[110,120])+term(76,160,'v_{tri}')+ln([80,160],[110,160])+opamp(110,140,false)+ln([180,140],[200,140])+dot(200,140)+ln([204,90],[200,90],[200,190],[204,190])+
+   rail(250,34,60,'V_{CC}')+ln([250,34],[250,56])+pmos(234,90)+nmos(234,190)+ln([250,124],[250,156])+ln([250,224],[250,250])+railNeg(250,250,60,'-V_{CC}')+
+   dot(250,140)+ind(250,140,340,140)+cap(340,140,340,204)+gnd(340,204)+load(340,410,140)+lab(295,116,'L','middle',40)+lab(358,172,'C')+lab(258,158,'v_{PWM}')+lab(262,90,'M_P')+lab(262,196,'M_N'))
+};
+const PACN={
+ A:'The current source $I_Q$ keeps $Q_1$ on for the whole period.',
+ B:'$Q_N$ drives the positive half and $Q_P$ the negative half. Both bases sit at $v_i$, so nothing conducts near zero.',
+ AB:'The current sources $I_B$ keep $D_1$ and $D_2$ on, which holds the two bases about $2V_{BE}$ apart.',
+ C:'$-V_{BB}$ holds $Q_1$ off except at the input peaks. The $LC$ tank is tuned to the input frequency.',
+ D:'The comparator turns $v_i$ into pulses. When $v_i>v_{tri}$ its output is low, $M_P$ is on and the node is at $+V_{CC}$.'
+};
+const pac=k=>PAC[k]()+`<p>${PACN[k]}</p>`;
+window.PAC=pac;
+
 function tabOzet(el){
   el.innerHTML=RAW`
   <div class="card"><div class="eyebrow">Power amplifiers</div><h1>Efficiency, <em>heat</em> and distortion.</h1>
@@ -48,6 +78,7 @@ function tabSim(el){
   if(ps.cls==='C'||ps.cls==='D')return tabCD(el);
   el.innerHTML=`<div class="card"><div class="eyebrow">Simulator</div><h2>$V_{CC}=10\\,\\mathrm V$, $R_L=8\\,\\Omega$ output stage</h2>
    <div class="chips" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${[['A','Class A','follower with current source'],['B','Class B','push-pull, no bias'],['AB','Class AB','with a small $I_Q$'],['C','Class C','tuned load, short pulses'],['D','Class D','switching (PWM)']].map(([k,n,d])=>`<button data-k="${k}" class="${ps.cls===k?'on':''}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+   ${pac(ps.cls)}
    ${sl('vp','Output peak $V_p$ (V)',0.5,10,0.1,ps.vp)}${sl('q','Bias ($I_Q$ percent, AB)',0,100,1,ps.q)}
    <div class="stats" id="st"></div><div id="msg"></div>
    <h3 style="margin-top:18px">Input and output waveform</h3><canvas class="plot" id="cw" style="height:260px"></canvas>
@@ -81,6 +112,7 @@ function tabCD(el){
   const chips=[['A','Class A','follower with current source'],['B','Class B','push-pull, no bias'],['AB','Class AB','with a small $I_Q$'],['C','Class C','tuned load, short pulses'],['D','Class D','switching (PWM)']];
   el.innerHTML=`<div class="card"><div class="eyebrow">Simulator</div><h2>$V_{CC}=10\\,\\mathrm V$, $R_L=8\\,\\Omega$ output stage</h2>
    <div class="chips" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${chips.map(([k,n,d])=>`<button data-k="${k}" class="${ps.cls===k?'on':''}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+   ${pac(ps.cls)}
    ${C?sl('ang','Conduction angle (degrees)',30,360,5,ps.ang):sl('vp','Output peak $V_p$ (V)',0.5,9.5,0.1,Math.min(ps.vp,9.5))+sl('ron','Switch $R_{on}$ ($\\Omega$)',0,2,0.05,ps.ron)+sl('fsw','Switching frequency (kHz)',50,1000,10,ps.fsw)}
    <div class="stats" id="st"></div><div id="msg"></div>
    <h3 style="margin-top:18px">${C?'Collector current and tank voltage (normalized)':'PWM switching node and filtered output'}</h3><canvas class="plot" id="cw" style="height:260px"></canvas>

@@ -51,6 +51,7 @@ pools.forEach(p=>p.gens.forEach(g=>{
   }}));
 X.CARDS.forEach(c=>{[c.q,c.a,c.note,c.trap].forEach(s=>texts(s,'card '+c.id));if(c.fig)texts(c.fig(),'card '+c.id)});
 Object.keys(X.TOPICS).forEach(t=>{if(/NaN|Infinity/.test(X.topicCurve(t)))fail('curve '+t)});
+['A','B','AB','C','D'].forEach(k=>texts(w.PAC(k),'power class '+k));
 X.CIRCUITS.forEach(c=>{texts(c.why,c.id);texts(c.name,c.id);texts(c.draw(),c.id)});
 /* phase-shift oscillator: growth must change sign exactly at a gain of 29 */
 const src=rd('osc.js').match(/char:\(K\)=>\[([^\]]+)\]/)[1],ch=K=>vm.runInNewContext('['+src+']',{K});
